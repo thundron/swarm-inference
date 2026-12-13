@@ -1,0 +1,15 @@
+--- a/ggml/src/ggml-rpc/ggml-rpc.cpp
++++ b/ggml/src/ggml-rpc/ggml-rpc.cpp
+@@ -3113,7 +3113,11 @@
+ 
+ static bool ggml_backend_rpc_device_supports_op(ggml_backend_dev_t dev, const struct ggml_tensor * op) {
+     GGML_UNUSED(dev);
+-    GGML_UNUSED(op);
++    // No remote op-capability negotiation yet. Do not dispatch the optional
++    // Inkling banded kernel to an unverified RPC backend (notably Metal).
++    if (op->op == GGML_OP_FLASH_ATTN_EXT_BANDED) {
++        return false;
++    }
+     //TODO: call the remote backend and cache the results
+     return true;
+ }

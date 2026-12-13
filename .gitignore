@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+
+# Model weights, binaries, transient run artifacts & sockets
+artifacts/
+results/
+runs/
+*.bin
+*.gguf
+*.npz
+*.dylib
+*.so
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sock
+
+# Secrets & local env
+.env
+.env.*
+*.key
+*.pem
+*credentials*.json
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,333 @@
+"""Landlord-free multi-process failover with real subprocesses and SIGKILL.
+
+Every voter, provider and gateway in these tests is an independent OS process
+started with ``subprocess.Popen`` and killed with ``os.kill(pid, SIGKILL)``.
+Voters listen on Unix-domain sockets so a restarted voter can reuse its path.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import select
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from swarm_inference.auth import ROLE_CLIENT, ROLE_GATEWAY, NetworkAuthority  # noqa: E402
+from swarm_inference.client import InferenceClient  # noqa: E402
+from swarm_inference.journal import (  # noqa: E402
+    ReplicatedEpochJournal,
+    StaleEpochError,
+)
+from swarm_inference.provider import DeterministicMockEngine  # noqa: E402
+from swarm_inference.sink import IdempotentToolSink  # noqa: E402
+from swarm_inference.transport import TransportError, request_json  # noqa: E402
+
+MODEL = "inkling-mini"
+REVISION = "rev-test"
+PROMPT = "hello landlord-free swarm"
+TOOL_AT = 6
+
+
+def _spawn(module: str, args: list[str], timeout: float = 20.0) -> tuple[subprocess.Popen, dict[str, Any]]:
+    """Start ``python -m module args`` and wait for its JSON ready line."""
+    proc = subprocess.Popen(
+        [sys.executable, "-m", module, *args],
+        cwd=str(ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    ready, _, _ = select.select([proc.stdout], [], [], timeout)
+    if not ready:
+        _sigkill(proc)
+        raise RuntimeError(f"{module} did not become ready")
+    line = proc.stdout.readline()
+    if not line:
+        raise RuntimeError(f"{module} exited before ready")
+    return proc, json.loads(line)
+
+
+def _sigkill(proc: subprocess.Popen) -> None:
+    """SIGKILL a child process and reap it."""
+    if proc.poll() is None:
+        os.kill(proc.pid, signal.SIGKILL)
+    proc.wait(timeout=10)
+    if proc.stdout is not None:
+        proc.stdout.close()
+
+
+def _stop(proc: subprocess.Popen) -> None:
+    """Terminate a child process, escalating to SIGKILL."""
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            _sigkill(proc)
+    if proc.stdout is not None and not proc.stdout.closed:
+        proc.stdout.close()
+
+
+class Cluster:
+    """A set of real voter, provider and gateway subprocesses on one network."""
+
+    def __init__(
+        self,
+        tmp: Path,
+        *,
+        voters: int = 3,
+        providers: int = 2,
+        gateways: int = 2,
+        step_delay_s: float = 0.05,
+    ) -> None:
+        self.tmp = tmp
+        self.secret_hex = secrets.token_hex(32)
+        self.network = "net-landlord"
+        self.auth = NetworkAuthority(self.network, bytes.fromhex(self.secret_hex))
+        self.step_delay_s = step_delay_s
+        self.sink_db = str(tmp / "sink.sqlite")
+        self.revocation_file = str(tmp / "revocations.jsonl")
+        self.voter_procs: dict[int, subprocess.Popen] = {}
+        self.voter_eps: list[str] = []
+        self.provider_procs: dict[str, subprocess.Popen] = {}
+        self.provider_eps: dict[str, str] = {}
+        self.gateway_procs: dict[str, subprocess.Popen] = {}
+        self.gateway_eps: dict[str, str] = {}
+        for i in range(voters):
+            self.voter_eps.append(f"unix://{tmp / f'voter{i}.sock'}")
+            self._start_voter(i)
+        for i in range(providers):
+            name = f"worker{i + 1}"
+            proc, info = _spawn("swarm_inference.provider", [
+                "--endpoint", "http://127.0.0.1:0",
+                "--provider-id", name,
+                "--mode", "private",
+                "--model", f"{MODEL}={REVISION}",
+                "--network-id", self.network,
+                "--secret-hex", self.secret_hex,
+                "--step-delay-s", str(step_delay_s),
+            ])
+            self.provider_procs[name] = proc
+            self.provider_eps[name] = info["endpoint"]
+        for i in range(gateways):
+            name = f"gateway{i + 1}"
+            self._start_gateway(name)
+
+    def _start_voter(self, i: int) -> None:
+        proc, _ = _spawn("swarm_inference.journal", [
+            "--db", str(self.tmp / f"voter{i}.db"),
+            "--endpoint", self.voter_eps[i],
+            "--voter-id", f"voter{i + 1}",
+            "--network-id", self.network,
+            "--secret-hex", self.secret_hex,
+        ])
+        self.voter_procs[i] = proc
+
+    def _start_gateway(self, name: str) -> None:
+        args = [
+            "--endpoint", "http://127.0.0.1:0",
+            "--gateway-id", name,
+            "--network-id", self.network,
+            "--secret-hex", self.secret_hex,
+            "--sink-db", self.sink_db,
+            "--revocation-file", self.revocation_file,
+        ]
+        for ep in self.voter_eps:
+            args += ["--voter", ep]
+        for ep in self.provider_eps.values():
+            args += ["--provider", ep]
+        proc, info = _spawn("swarm_inference.gateway", args)
+        self.gateway_procs[name] = proc
+        self.gateway_eps[name] = info["endpoint"]
+
+    def kill_voter(self, i: int) -> None:
+        _sigkill(self.voter_procs[i])
+
+    def restart_voter(self, i: int) -> None:
+        self._start_voter(i)
+
+    def kill_worker(self, name: str) -> None:
+        _sigkill(self.provider_procs[name])
+
+    def kill_gateway(self, name: str) -> None:
+        _sigkill(self.gateway_procs[name])
+
+    def client_token(self, models: list[str] | None = None) -> str:
+        return self.auth.issue_token(
+            subject="tester", role=ROLE_CLIENT, allowed_models=models or [MODEL]
+        )
+
+    def journal(self) -> ReplicatedEpochJournal:
+        token = self.auth.issue_token(subject="tester-journal", role=ROLE_GATEWAY)
+        return ReplicatedEpochJournal(self.voter_eps, token=token, timeout=2.0)
+
+    def provider_steps(self, name: str) -> int:
+        _, health = request_json(self.provider_eps[name], "GET", "/health")
+        return int(health["total_steps_executed"])
+
+    def sink(self) -> IdempotentToolSink:
+        return IdempotentToolSink(self.sink_db)
+
+    def close(self) -> None:
+        for proc in list(self.gateway_procs.values()) + list(self.provider_procs.values()) + list(self.voter_procs.values()):
+            _stop(proc)
+
+
+def _reference(prompt: str = PROMPT, max_tokens: int = 20, tool_at: int | None = None) -> list[str]:
+    engine = DeterministicMockEngine({MODEL: REVISION})
+    return [engine.token(MODEL, prompt, p, tool_at_pos=tool_at).token_text for p in range(max_tokens)]
+
+
+class LandlordFreeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory(prefix="landlord-")
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._cluster_close()
+        self._tmp.cleanup()
+
+    def _cluster_close(self) -> None:
+        cluster = getattr(self, "cluster", None)
+        if cluster is not None:
+            cluster.close()
+            self.cluster = None
+
+    def test_full_failover_acceptance(self) -> None:
+        """Client closes at token 8; worker, gateway and voter are SIGKILLed; fresh client resumes on gateway 2."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=2, gateways=2)
+        cluster = self.cluster
+        cursor = self.tmp / "cursor.json"
+        token = cluster.client_token()
+
+        c1 = InferenceClient(cluster.gateway_eps["gateway1"], token=token, cursor_store_path=cursor)
+        r1 = c1.start_session(
+            MODEL, PROMPT, max_tokens=20, disconnect_policy="continue",
+            tool_at_pos=TOOL_AT, stop_after_tokens=8,
+        )
+        self.assertTrue(r1.closed_early)
+        self.assertEqual(len(r1.tokens), 8)
+        del c1
+        time.sleep(0.3)
+
+        cluster.kill_worker("worker1")
+        cluster.kill_gateway("gateway1")
+        cluster.kill_voter(0)
+
+        c2 = InferenceClient(cluster.gateway_eps["gateway2"], token=token, cursor_store_path=cursor)
+        r2 = c2.resume_session(r1.session_id, endpoint=cluster.gateway_eps["gateway2"])
+
+        self.assertEqual(r2.reason, "completed")
+        self.assertEqual(len(r2.tokens), 20)
+        self.assertTrue(r2.verify_contiguous())
+        self.assertEqual(r2.text(), _reference(max_tokens=20, tool_at=TOOL_AT))
+        self.assertEqual(r2.replaced_acked, 0)
+        self.assertEqual(r2.duplicates_seen, 0)
+        self.assertGreaterEqual(r2.epoch or 0, 2)
+        self.assertIsNotNone(r2.resume_time_ms)
+        sink = cluster.sink()
+        try:
+            self.assertEqual(sink.effect_count(r1.session_id), 1)
+        finally:
+            sink.close()
+
+    def test_stale_owner_is_fenced(self) -> None:
+        """After gateway B fences the session, gateway A's old-epoch commit is rejected."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=1, gateways=1)
+        journal = self.cluster.journal()
+        sid = "stale-owner-session"
+        journal.create_session(
+            sid, "gwA", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        for pos in range(3):
+            journal.commit_token(sid, 1, pos, 100 + pos, f"w{pos}")
+        _, new_epoch, tokens, _ = journal.acquire_or_fence(sid, "gwB")
+        self.assertEqual(new_epoch, 2)
+        self.assertEqual(len(tokens), 3)
+        with self.assertRaises(StaleEpochError):
+            journal.commit_token(sid, 1, 3, 999, "stale")
+        self.assertEqual(journal.commit_token(sid, 2, 3, 103, "fresh"), 3)
+
+    def test_quorum_loss_refuses_then_restores(self) -> None:
+        """Killing 2 of 3 voters yields quorum_unavailable; restarting one restores service."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=1, gateways=1)
+        cluster = self.cluster
+        token = cluster.client_token()
+        gw = cluster.gateway_eps["gateway1"]
+
+        cluster.kill_voter(0)
+        cluster.kill_voter(1)
+        client = InferenceClient(gw, token=token)
+        with self.assertRaises(TransportError) as ctx:
+            client.start_session(MODEL, PROMPT, max_tokens=4)
+        self.assertEqual(ctx.exception.status, 503)
+        self.assertEqual(ctx.exception.payload.get("error"), "quorum_unavailable")
+
+        cluster.restart_voter(0)
+        result = InferenceClient(gw, token=token).start_session(MODEL, PROMPT, max_tokens=4)
+        self.assertEqual(result.reason, "completed")
+        self.assertEqual(len(result.tokens), 4)
+
+    def test_cancel_stops_worker_compute(self) -> None:
+        """disconnect_policy=cancel leaves zero orphaned steps after the client closes."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=1, gateways=1)
+        cluster = self.cluster
+        token = cluster.client_token()
+        client = InferenceClient(cluster.gateway_eps["gateway1"], token=token)
+        r = client.start_session(
+            MODEL, PROMPT, max_tokens=50, disconnect_policy="cancel", stop_after_tokens=3
+        )
+        self.assertTrue(r.closed_early)
+        time.sleep(0.6)
+        steps_before = cluster.provider_steps("worker1")
+        time.sleep(1.0)
+        steps_after = cluster.provider_steps("worker1")
+        self.assertEqual(steps_before, steps_after, "cancel must stop worker compute")
+        with self.assertRaises(TransportError) as ctx:
+            InferenceClient(cluster.gateway_eps["gateway1"], token=token).resume_session(
+                r.session_id, endpoint=cluster.gateway_eps["gateway1"]
+            )
+        self.assertEqual(ctx.exception.status, 409)
+        self.assertEqual(ctx.exception.payload.get("error"), "session_cancelled")
+
+    def test_pause_freezes_then_resumes(self) -> None:
+        """disconnect_policy=pause freezes compute; explicit resume completes the transcript."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=1, gateways=1)
+        cluster = self.cluster
+        token = cluster.client_token()
+        gw = cluster.gateway_eps["gateway1"]
+        cursor = self.tmp / "pause-cursor.json"
+        client = InferenceClient(gw, token=token, cursor_store_path=cursor)
+        r = client.start_session(
+            MODEL, PROMPT, max_tokens=12, disconnect_policy="pause", stop_after_tokens=3
+        )
+        self.assertTrue(r.closed_early)
+        time.sleep(0.6)
+        steps_before = cluster.provider_steps("worker1")
+        time.sleep(0.8)
+        self.assertEqual(steps_before, cluster.provider_steps("worker1"), "pause must freeze compute")
+
+        resumed = InferenceClient(gw, token=token, cursor_store_path=cursor).resume_session(
+            r.session_id, endpoint=gw
+        )
+        self.assertEqual(resumed.reason, "completed")
+        self.assertEqual(len(resumed.tokens), 12)
+        self.assertTrue(resumed.verify_contiguous())
+        self.assertEqual(resumed.text(), _reference(max_tokens=12, tool_at=None))
+
+
+if __name__ == "__main__":
+    unittest.main()

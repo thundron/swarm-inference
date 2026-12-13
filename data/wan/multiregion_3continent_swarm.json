@@ -1,0 +1,320 @@
+{
+  "schema": "swarm-inference/multiregion-3continent-report/v1",
+  "run_class": "multi-region-3continent-public-hyperdht",
+  "transport": "public-hyperdht-noise-e2e",
+  "model_alias": "gemma-2-9b",
+  "prompt_tokens": 241,
+  "regions": {
+    "mac": {
+      "os": "Darwin",
+      "arch": "arm64",
+      "backend": "Metal",
+      "power_mode": "high-power"
+    },
+    "eu": {
+      "zone": "europe-west3-a",
+      "city": "Frankfurt",
+      "nodes": 2
+    },
+    "us": {
+      "zone": "us-east1-b",
+      "city": "South Carolina",
+      "nodes": 2
+    },
+    "asia": {
+      "zone": "asia-northeast1-a",
+      "city": "Tokyo",
+      "nodes": 2
+    },
+    "colab": {
+      "gpu": "Tesla T4",
+      "arch": "x86_64"
+    }
+  },
+  "latency_matrix_ms": {
+    "from_mac_eu": {
+      "eu-1 (europe-west3-a)": {
+        "warmup_ms": 623.72,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 92.18,
+        "p50_ms": 95.88,
+        "p95_ms": 100.14,
+        "max_ms": 100.14
+      },
+      "eu-2 (europe-west3-a)": {
+        "warmup_ms": 320.75,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 78.23,
+        "p50_ms": 83.17,
+        "p95_ms": 136.02,
+        "max_ms": 136.02
+      },
+      "us-1 (us-east1-b)": {
+        "warmup_ms": 864.88,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 365.46,
+        "p50_ms": 366.35,
+        "p95_ms": 370.52,
+        "max_ms": 370.52
+      },
+      "us-2 (us-east1-b)": {
+        "warmup_ms": 800.97,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 362.73,
+        "p50_ms": 367.27,
+        "p95_ms": 370.47,
+        "max_ms": 370.47
+      },
+      "asia-1 (asia-northeast1-a)": {
+        "warmup_ms": 1745.54,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 788.36,
+        "p50_ms": 797.01,
+        "p95_ms": 802.2,
+        "max_ms": 802.2
+      },
+      "asia-2 (asia-northeast1-a)": {
+        "warmup_ms": 2275.06,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 974.41,
+        "p50_ms": 982.65,
+        "p95_ms": 986.89,
+        "max_ms": 986.89
+      },
+      "colab-t4 (gateway)": {
+        "warmup_ms": 610.19,
+        "count": 8,
+        "transient_retries": 0,
+        "min_ms": 388.82,
+        "p50_ms": 395.86,
+        "p95_ms": 400.27,
+        "max_ms": 400.27
+      }
+    },
+    "cloud_to_cloud": {
+      "from_eu_1": {
+        "eu-2": {
+          "warmup_ms": 311.96,
+          "p50_ms": 29.56,
+          "min_ms": 27.86,
+          "max_ms": 38.62,
+          "transient_retries": 0
+        },
+        "us-1": {
+          "warmup_ms": 561.45,
+          "p50_ms": 319.11,
+          "min_ms": 316.42,
+          "max_ms": 326.64,
+          "transient_retries": 0
+        },
+        "asia-1": {
+          "warmup_ms": 1079.57,
+          "p50_ms": 750.03,
+          "min_ms": 743.37,
+          "max_ms": 762.14,
+          "transient_retries": 0
+        },
+        "colab-t4": {
+          "warmup_ms": 372.27,
+          "p50_ms": 342.57,
+          "min_ms": 340.72,
+          "max_ms": 345.44,
+          "transient_retries": 0
+        }
+      },
+      "from_us_1": {
+        "us-2": {
+          "warmup_ms": 862.77,
+          "p50_ms": 314.12,
+          "min_ms": 310.47,
+          "max_ms": 316.03,
+          "transient_retries": 0
+        },
+        "asia-1": {
+          "warmup_ms": 1199.05,
+          "p50_ms": 569.25,
+          "min_ms": 519.26,
+          "max_ms": 572.59,
+          "transient_retries": 0
+        },
+        "colab-t4": {
+          "warmup_ms": 848.17,
+          "p50_ms": 185.2,
+          "min_ms": 184.09,
+          "max_ms": 189.0,
+          "transient_retries": 0
+        }
+      },
+      "from_asia_1": {
+        "asia-2": {
+          "warmup_ms": 777.54,
+          "p50_ms": 359.85,
+          "min_ms": 351.54,
+          "max_ms": 416.65,
+          "transient_retries": 0
+        },
+        "colab-t4": {
+          "warmup_ms": 1674.41,
+          "p50_ms": 446.84,
+          "min_ms": 445.6,
+          "max_ms": 452.38,
+          "transient_retries": 0
+        }
+      }
+    }
+  },
+  "inference_topology_matrix": {
+    "m1_same_host_mac": {
+      "description": "Mac(EU) client -> Mac GW -> Mac Metal + [Mac, Mac, Mac] quorum",
+      "max_tokens": 64,
+      "tokens": 64,
+      "total_ms": 4012.24,
+      "tok_s": 15.95,
+      "ms_per_tok": 62.69,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m2_same_region_eu_local_gw": {
+      "description": "Mac(EU) client -> Mac GW -> Mac Metal + [Mac, EU1, EU2] quorum",
+      "max_tokens": 64,
+      "tokens": 64,
+      "total_ms": 17909.53,
+      "tok_s": 3.57,
+      "ms_per_tok": 279.84,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m3_same_region_eu_cloud_gw": {
+      "description": "Mac(EU) client -> EU1(Frankfurt) GW -> Mac Metal + [EU1, EU2, Mac] quorum",
+      "max_tokens": 32,
+      "tokens": 32,
+      "total_ms": 12883.9,
+      "tok_s": 2.48,
+      "ms_per_tok": 402.62,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m4_remote_us_aligned_cuda": {
+      "description": "Mac(EU) client -> US1(SC) GW -> Colab T4 CUDA + [US1, US2, US2b] same-region US quorum",
+      "max_tokens": 64,
+      "tokens": 64,
+      "total_ms": 58952.25,
+      "tok_s": 1.09,
+      "ms_per_tok": 921.13,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m5a_remote_asia_aligned_det": {
+      "description": "Mac(EU) client -> Asia1(Tokyo) GW -> Asia1 local det provider + [Asia1, Asia2, Asia2b] same-region Asia quorum",
+      "max_tokens": 64,
+      "tokens": 64,
+      "total_ms": 57944.07,
+      "tok_s": 1.1,
+      "ms_per_tok": 905.38,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m5b_remote_asia_aligned_cuda": {
+      "description": "Mac(EU) client -> Asia1(Tokyo) GW -> Colab T4 CUDA + [Asia1, Asia2, Asia2b] same-region Asia quorum",
+      "max_tokens": 24,
+      "tokens": 24,
+      "total_ms": 47669.52,
+      "tok_s": 0.5,
+      "ms_per_tok": 1986.23,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m6_eu_gpu_us_quorum": {
+      "description": "Mac(EU) client -> Mac GW -> Mac Metal + [Mac, US1, US2] cross-region US quorum",
+      "max_tokens": 24,
+      "tokens": 24,
+      "total_ms": 21258.78,
+      "tok_s": 1.13,
+      "ms_per_tok": 885.78,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m7_eu_gpu_asia_quorum": {
+      "description": "Mac(EU) client -> Mac GW -> Mac Metal + [Mac, Asia1, Asia2] cross-region Asia quorum",
+      "max_tokens": 16,
+      "tokens": 16,
+      "total_ms": 33916.15,
+      "tok_s": 0.47,
+      "ms_per_tok": 2119.76,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "m8_tri_continent_quorum": {
+      "description": "Mac(EU) client -> Mac GW -> Mac Metal + [EU1, US1, Asia1] 3-continent global quorum",
+      "max_tokens": 16,
+      "tokens": 16,
+      "total_ms": 24980.86,
+      "tok_s": 0.64,
+      "ms_per_tok": 1561.3,
+      "contiguous": true,
+      "reason": "completed"
+    }
+  },
+  "live_3continent_failover": {
+    "description": "LIVE 3-continent SIGKILL failover: Mac Metal (EU) -> US1 GW (SC) + Colab CUDA over [EU1, US1, Asia1] quorum",
+    "prompt_tokens": 241,
+    "stop_after_tokens": 12,
+    "max_tokens": 48,
+    "kill_duration_ms": 45.11,
+    "resumed_epoch": 2,
+    "resume_first_token_ms": 6915.17,
+    "resume_total_ms": 58119.99,
+    "final_token_count": 48,
+    "contiguous": true,
+    "replaced_acked": 0,
+    "duplicates_seen": 0,
+    "epoch_breakdown": {
+      "1": 12,
+      "2": 36
+    },
+    "prefix_12_exact_match": true,
+    "first_mismatch_vs_metal_48": 18,
+    "first_mismatch_vs_cuda_48": null,
+    "reason": "completed"
+  },
+  "same_region_vpc_quorum_controls": {
+    "eu_vpc_quorum_det": {
+      "tokens": 64,
+      "total_ms": 1933.22,
+      "tok_s": 33.11,
+      "ms_per_tok": 30.21,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "us_vpc_quorum_det": {
+      "tokens": 64,
+      "total_ms": 1867.78,
+      "tok_s": 34.27,
+      "ms_per_tok": 29.18,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "asia_vpc_quorum_det": {
+      "tokens": 64,
+      "total_ms": 2303.25,
+      "tok_s": 27.79,
+      "ms_per_tok": 35.99,
+      "contiguous": true,
+      "reason": "completed"
+    },
+    "us_vpc_quorum_colab_cuda": {
+      "tokens": 64,
+      "total_ms": 36321.99,
+      "tok_s": 1.76,
+      "ms_per_tok": 567.53,
+      "contiguous": true,
+      "reason": "completed"
+    }
+  }
+}

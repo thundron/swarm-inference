@@ -1,0 +1,624 @@
+{
+  "rows": [
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "sync",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 2
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 3
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 2
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 1
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 3
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 1
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 3
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "batch4",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 8
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 10
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_commit",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 11
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 8,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 8,
+      "lost": 8
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 10,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 10,
+      "lost": 10
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_send",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 11
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 9
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 11
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "before_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 12
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone",
+      "delivered": 9,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 8,
+      "loss": "zone+client",
+      "delivered": 9,
+      "lost": 9
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone",
+      "delivered": 11,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 10,
+      "loss": "zone+client",
+      "delivered": 11,
+      "lost": 11
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone",
+      "delivered": 12,
+      "lost": 0
+    },
+    {
+      "policy": "client",
+      "event": "after_ack",
+      "cut": 11,
+      "loss": "zone+client",
+      "delivered": 12,
+      "lost": 12
+    }
+  ],
+  "cost": [
+    {
+      "policy": "sync",
+      "injected_RTT_ms": 0,
+      "mean_ms": 0.9807651149458252,
+      "max_ms": 2.2247922606766224,
+      "total_s": 0.0629453337751329
+    },
+    {
+      "policy": "sync",
+      "injected_RTT_ms": 30.0,
+      "mean_ms": 37.27355732553406,
+      "max_ms": 41.492000222206116,
+      "total_s": 2.3856472498737276
+    },
+    {
+      "policy": "batch4",
+      "injected_RTT_ms": 0,
+      "mean_ms": 0.5307512619765475,
+      "max_ms": 1.6443748027086258,
+      "total_s": 0.03404895821586251
+    },
+    {
+      "policy": "batch4",
+      "injected_RTT_ms": 30.0,
+      "mean_ms": 9.454458398977295,
+      "max_ms": 41.23324993997812,
+      "total_s": 0.605185667052865
+    },
+    {
+      "policy": "client",
+      "injected_RTT_ms": 0,
+      "mean_ms": 0.28414121334208176,
+      "max_ms": 0.6206249818205833,
+      "total_s": 0.018254166934639215
+    },
+    {
+      "policy": "client",
+      "injected_RTT_ms": 30.0,
+      "mean_ms": 0.270488832029514,
+      "max_ms": 0.5295411683619022,
+      "total_s": 0.01738625019788742
+    }
+  ]
+}

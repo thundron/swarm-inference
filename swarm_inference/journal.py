@@ -1,0 +1,831 @@
+"""Landlord-free quorum-replicated epoch journal.
+
+Each ``JournalVoterServer`` is an independent process with its own SQLite file.
+A session is replicated across ``N`` voters; a write is durable once ``quorum =
+N // 2 + 1`` voters accept it. Ownership moves by *fencing*: a new owner
+proposes ``max_epoch + 1`` to a quorum, which closes the previous epoch and
+rejects any later write that carries an older epoch.
+
+Because any fencing quorum intersects any commit quorum, the longest verified
+prefix among fenced voters contains every token that was ever acknowledged.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import signal
+import sqlite3
+import sys
+import threading
+import time
+from collections.abc import Iterable
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+from .auth import ROLE_GATEWAY, NetworkAuthority, TokenError
+from .transport import Request, Responder, ThreadedEndpointServer, TransportError, request_json
+
+__all__ = [
+    "JournalError",
+    "QuorumUnavailableError",
+    "StaleEpochError",
+    "SessionNotFoundError",
+    "JournalConflictError",
+    "JournalCorruptError",
+    "JournalVoterServer",
+    "ReplicatedEpochJournal",
+    "main",
+]
+
+SESSION_STATUSES = frozenset({"running", "paused", "cancelled", "completed"})
+DISCONNECT_POLICIES = frozenset({"continue", "cancel", "pause"})
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id TEXT PRIMARY KEY,
+    network_id TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    revision TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    max_tokens INTEGER NOT NULL,
+    disconnect_policy TEXT NOT NULL,
+    owner_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    snapshot_meta_json TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tokens (
+    session_id TEXT NOT NULL,
+    pos INTEGER NOT NULL,
+    token_id INTEGER NOT NULL,
+    token_text TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    PRIMARY KEY (session_id, pos)
+);
+CREATE TABLE IF NOT EXISTS closures (
+    session_id TEXT NOT NULL,
+    epoch INTEGER NOT NULL,
+    closed_by TEXT NOT NULL,
+    last_pos INTEGER NOT NULL,
+    cert_hash TEXT NOT NULL,
+    PRIMARY KEY (session_id, epoch)
+);
+"""
+
+_SESSION_COLUMNS = (
+    "session_id",
+    "network_id",
+    "model_id",
+    "revision",
+    "prompt",
+    "max_tokens",
+    "disconnect_policy",
+    "owner_id",
+    "epoch",
+    "status",
+    "snapshot_meta_json",
+    "created_at",
+    "updated_at",
+)
+
+
+class JournalError(RuntimeError):
+    """Base class for journal failures."""
+
+
+class QuorumUnavailableError(JournalError):
+    """Fewer than a quorum of voters accepted the operation."""
+
+
+class StaleEpochError(JournalError):
+    """A voter rejected the operation because its epoch is no longer current."""
+
+    def __init__(self, message: str, current_epoch: int | None = None) -> None:
+        super().__init__(message)
+        self.current_epoch = current_epoch
+
+
+class SessionNotFoundError(JournalError):
+    """The session is unknown to a quorum of voters."""
+
+
+class JournalConflictError(JournalError):
+    """A quorum of voters holds a conflicting session definition."""
+
+
+class JournalCorruptError(JournalError):
+    """Voters disagree on committed token content; state cannot be trusted."""
+
+
+class _Reject(Exception):
+    """Internal: a request failed with an HTTP status and JSON payload."""
+
+    def __init__(self, status: int, payload: dict[str, Any]) -> None:
+        super().__init__(payload.get("error", "rejected"))
+        self.status = status
+        self.payload = payload
+
+
+def _canonical(value: Any) -> str:
+    """Return canonical JSON text."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def _int_field(body: dict[str, Any], name: str, *, minimum: int = 0) -> int:
+    """Return an integer field or raise ValueError."""
+    value = body.get(name)
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+    return value
+
+
+def _text_field(body: dict[str, Any], name: str, *, allow_empty: bool = False) -> str:
+    """Return a string field or raise ValueError."""
+    value = body.get(name)
+    if not isinstance(value, str) or (not allow_empty and not value):
+        raise ValueError(f"{name} must be a non-empty string")
+    return value
+
+
+class JournalVoterServer:
+    """One independent journal voter backed by its own SQLite database.
+
+    Args:
+        db_path: SQLite file owned exclusively by this voter.
+        endpoint: ``http://127.0.0.1:<port>`` or ``unix:///path.sock``.
+        voter_id: Stable identifier reported by ``/health``.
+        authority: When given, every endpoint except ``/health`` requires a
+            ``ROLE_GATEWAY`` token from this authority.
+        request_timeout: Per-connection socket timeout in seconds.
+    """
+
+    def __init__(
+        self,
+        db_path: str,
+        *,
+        endpoint: str,
+        voter_id: str,
+        authority: NetworkAuthority | None = None,
+        request_timeout: float = 5.0,
+    ) -> None:
+        if not isinstance(voter_id, str) or not voter_id:
+            raise ValueError("voter_id must be a non-empty string")
+        self.voter_id = voter_id
+        self._authority = authority
+        self._lock = threading.Lock()
+        self._conn: sqlite3.Connection | None = sqlite3.connect(
+            str(db_path), timeout=5.0, isolation_level=None, check_same_thread=False
+        )
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.executescript(_SCHEMA)
+        self._server = ThreadedEndpointServer(
+            endpoint, self._route, request_timeout=request_timeout
+        )
+
+    @property
+    def endpoint(self) -> str:
+        """Endpoint clients should use."""
+        return self._server.endpoint
+
+    def start(self) -> None:
+        """Start serving in the background."""
+        self._server.start()
+
+    def stop(self) -> None:
+        """Stop serving and close the database."""
+        self._server.stop()
+        with self._lock:
+            if self._conn is not None:
+                self._conn.close()
+                self._conn = None
+
+    # ----- request routing -------------------------------------------------
+
+    def _route(self, req: Request, resp: Responder) -> None:
+        """Dispatch one request and always produce exactly one response."""
+        try:
+            if req.method == "GET" and req.path == "/health":
+                resp.send_json(200, {"ok": True, "voter_id": self.voter_id})
+                return
+            if self._authority is not None:
+                try:
+                    self._authority.verify_token(
+                        req.token or "", required_role=ROLE_GATEWAY
+                    )
+                except TokenError:
+                    resp.send_json(401, {"error": "unauthorized"})
+                    return
+            body = req.body or {}
+            if req.method == "POST" and req.path == "/sessions/create":
+                payload = self._create(body)
+            elif req.method == "POST" and req.path == "/sessions/fence":
+                payload = self._fence(body)
+            elif req.method == "POST" and req.path == "/sessions/commit":
+                payload = self._commit(body)
+            elif req.method == "POST" and req.path == "/sessions/status":
+                payload = self._status(body)
+            elif req.method == "GET" and req.path.startswith("/sessions/"):
+                session_id = req.path[len("/sessions/"):]
+                if not session_id or "/" in session_id:
+                    raise _Reject(404, {"error": "not_found"})
+                payload = self._get(session_id)
+            else:
+                raise _Reject(404, {"error": "not_found"})
+            resp.send_json(200, payload)
+        except _Reject as rej:
+            resp.send_json(rej.status, rej.payload)
+        except ValueError as exc:
+            resp.send_json(400, {"error": "bad_request", "detail": str(exc)})
+
+    # ----- transactional helpers ------------------------------------------
+
+    @contextmanager
+    def _tx(self) -> Iterator[sqlite3.Connection]:
+        """Run a block inside ``BEGIN IMMEDIATE`` under the voter lock."""
+        with self._lock:
+            if self._conn is None:
+                raise _Reject(503, {"error": "shutting_down"})
+            conn = self._conn
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield conn
+                conn.execute("COMMIT")
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+
+    @staticmethod
+    def _session_dict(conn: sqlite3.Connection, session_id: str) -> dict[str, Any] | None:
+        """Return the session row as a dict, or None."""
+        row = conn.execute(
+            f"SELECT {', '.join(_SESSION_COLUMNS)} FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        session = dict(zip(_SESSION_COLUMNS, row))
+        session["snapshot_meta"] = json.loads(session.pop("snapshot_meta_json"))
+        return session
+
+    @staticmethod
+    def _tokens(conn: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]:
+        """Return committed tokens in position order."""
+        rows = conn.execute(
+            "SELECT pos, token_id, token_text, epoch FROM tokens "
+            "WHERE session_id = ? ORDER BY pos",
+            (session_id,),
+        ).fetchall()
+        return [
+            {"pos": r[0], "token_id": r[1], "token_text": r[2], "epoch": r[3]}
+            for r in rows
+        ]
+
+    @staticmethod
+    def _closures(conn: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]:
+        """Return closure certificates ordered by epoch."""
+        rows = conn.execute(
+            "SELECT epoch, closed_by, last_pos, cert_hash FROM closures "
+            "WHERE session_id = ? ORDER BY epoch",
+            (session_id,),
+        ).fetchall()
+        return [
+            {"session_id": session_id, "epoch": r[0], "closed_by": r[1],
+             "last_pos": r[2], "cert_hash": r[3]}
+            for r in rows
+        ]
+
+    # ----- operations ------------------------------------------------------
+
+    def _create(self, body: dict[str, Any]) -> dict[str, Any]:
+        session_id = _text_field(body, "session_id")
+        owner_id = _text_field(body, "owner_id")
+        network_id = _text_field(body, "network_id")
+        model_id = _text_field(body, "model_id")
+        revision = _text_field(body, "revision")
+        prompt = _text_field(body, "prompt", allow_empty=True)
+        max_tokens = _int_field(body, "max_tokens", minimum=1)
+        policy = _text_field(body, "disconnect_policy")
+        if policy not in DISCONNECT_POLICIES:
+            raise ValueError("unknown disconnect_policy")
+        wanted = {
+            "owner_id": owner_id,
+            "network_id": network_id,
+            "model_id": model_id,
+            "revision": revision,
+            "prompt": prompt,
+            "max_tokens": max_tokens,
+            "disconnect_policy": policy,
+        }
+        with self._tx() as conn:
+            existing = self._session_dict(conn, session_id)
+            if existing is not None:
+                if all(existing[key] == value for key, value in wanted.items()):
+                    return {"ok": True, "created": False, "session": existing}
+                raise _Reject(409, {"error": "session_conflict"})
+            now = time.time()
+            conn.execute(
+                "INSERT INTO sessions (session_id, network_id, model_id, revision, prompt, "
+                "max_tokens, disconnect_policy, owner_id, epoch, status, snapshot_meta_json, "
+                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'running', '{}', ?, ?)",
+                (session_id, network_id, model_id, revision, prompt, max_tokens,
+                 policy, owner_id, now, now),
+            )
+            session = self._session_dict(conn, session_id)
+        return {"ok": True, "created": True, "session": session}
+
+    def _fence(self, body: dict[str, Any]) -> dict[str, Any]:
+        session_id = _text_field(body, "session_id")
+        new_owner = _text_field(body, "new_owner_id")
+        proposed = _int_field(body, "proposed_epoch", minimum=1)
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise _Reject(404, {"error": "not_found"})
+            current = row[0]
+            if proposed <= current:
+                raise _Reject(
+                    409, {"error": "stale_epoch", "current_epoch": current}
+                )
+            last = conn.execute(
+                "SELECT MAX(pos) FROM tokens WHERE session_id = ?", (session_id,)
+            ).fetchone()[0]
+            last_pos = -1 if last is None else int(last)
+            cert_hash = hashlib.sha256(
+                _canonical({
+                    "session_id": session_id,
+                    "closed_epoch": current,
+                    "closed_by": new_owner,
+                    "last_pos": last_pos,
+                    "new_epoch": proposed,
+                }).encode("utf-8")
+            ).hexdigest()
+            conn.execute(
+                "INSERT INTO closures (session_id, epoch, closed_by, last_pos, cert_hash) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (session_id, current, new_owner, last_pos, cert_hash),
+            )
+            conn.execute(
+                "UPDATE sessions SET owner_id = ?, epoch = ?, updated_at = ? "
+                "WHERE session_id = ?",
+                (new_owner, proposed, time.time(), session_id),
+            )
+            session = self._session_dict(conn, session_id)
+            tokens = self._tokens(conn, session_id)
+        return {
+            "ok": True,
+            "epoch": proposed,
+            "previous_epoch": current,
+            "last_pos": last_pos,
+            "closure_cert": {
+                "session_id": session_id,
+                "epoch": current,
+                "closed_by": new_owner,
+                "last_pos": last_pos,
+                "cert_hash": cert_hash,
+            },
+            "session": session,
+            "committed_tokens": tokens,
+        }
+
+    def _commit(self, body: dict[str, Any]) -> dict[str, Any]:
+        session_id = _text_field(body, "session_id")
+        epoch = _int_field(body, "epoch", minimum=1)
+        pos = _int_field(body, "pos")
+        token_id = _int_field(body, "token_id")
+        token_text = _text_field(body, "token_text", allow_empty=True)
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise _Reject(404, {"error": "not_found"})
+            current = row[0]
+            if epoch != current:
+                raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            existing = conn.execute(
+                "SELECT token_id, token_text FROM tokens WHERE session_id = ? AND pos = ?",
+                (session_id, pos),
+            ).fetchone()
+            if existing is not None:
+                if existing[0] == token_id and existing[1] == token_text:
+                    return {"ok": True, "pos": pos, "epoch": current, "duplicate": True}
+                raise _Reject(409, {"error": "token_conflict", "pos": pos})
+            max_pos = conn.execute(
+                "SELECT MAX(pos) FROM tokens WHERE session_id = ?", (session_id,)
+            ).fetchone()[0]
+            expected = (-1 if max_pos is None else int(max_pos)) + 1
+            if pos != expected:
+                raise _Reject(409, {"error": "hole", "expected_pos": expected})
+            conn.execute(
+                "INSERT INTO tokens (session_id, pos, token_id, token_text, epoch) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (session_id, pos, token_id, token_text, current),
+            )
+            conn.execute(
+                "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
+                (time.time(), session_id),
+            )
+        return {"ok": True, "pos": pos, "epoch": current, "duplicate": False}
+
+    def _status(self, body: dict[str, Any]) -> dict[str, Any]:
+        session_id = _text_field(body, "session_id")
+        epoch = _int_field(body, "epoch", minimum=1)
+        status = _text_field(body, "status")
+        if status not in SESSION_STATUSES:
+            raise ValueError("unknown status")
+        snapshot_meta = body.get("snapshot_meta")
+        if snapshot_meta is not None and not isinstance(snapshot_meta, dict):
+            raise ValueError("snapshot_meta must be an object")
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise _Reject(404, {"error": "not_found"})
+            current = row[0]
+            if epoch != current:
+                raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            if snapshot_meta is None:
+                conn.execute(
+                    "UPDATE sessions SET status = ?, updated_at = ? WHERE session_id = ?",
+                    (status, time.time(), session_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE sessions SET status = ?, snapshot_meta_json = ?, updated_at = ? "
+                    "WHERE session_id = ?",
+                    (status, _canonical(snapshot_meta), time.time(), session_id),
+                )
+            session = self._session_dict(conn, session_id)
+        return {"ok": True, "epoch": current, "session": session}
+
+    def _get(self, session_id: str) -> dict[str, Any]:
+        with self._lock:
+            if self._conn is None:
+                raise _Reject(503, {"error": "shutting_down"})
+            session = self._session_dict(self._conn, session_id)
+            if session is None:
+                raise _Reject(404, {"error": "not_found"})
+            return {
+                "session": session,
+                "tokens": self._tokens(self._conn, session_id),
+                "closures": self._closures(self._conn, session_id),
+            }
+
+
+def _verified_longest(
+    candidates: Iterable[list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Return the longest candidate, verifying that all candidates agree on shared prefixes.
+
+    Raises:
+        JournalCorruptError: If two candidates disagree on a committed position,
+            or a candidate has holes.
+    """
+    lists = [list(c) for c in candidates]
+    if not lists:
+        return []
+    for toks in lists:
+        for index, tok in enumerate(toks):
+            if tok["pos"] != index:
+                raise JournalCorruptError("voter token sequence is not contiguous")
+    best = max(lists, key=len)
+    for other in lists:
+        for index, tok in enumerate(other):
+            ref = best[index]
+            if (tok["token_id"], tok["token_text"]) != (ref["token_id"], ref["token_text"]):
+                raise JournalCorruptError(f"voters disagree at pos {index}")
+    return best
+
+
+class ReplicatedEpochJournal:
+    """Quorum client over ``N`` independent ``JournalVoterServer`` endpoints.
+
+    Args:
+        endpoints: Voter endpoints. ``quorum`` is ``len(endpoints) // 2 + 1``.
+        token: Gateway bearer token sent to every voter.
+        timeout: Per-request timeout in seconds.
+
+    Raises:
+        ValueError: If no endpoints or duplicate endpoints are given.
+    """
+
+    def __init__(
+        self,
+        endpoints: Iterable[str],
+        *,
+        token: str | None = None,
+        timeout: float = 2.0,
+    ) -> None:
+        eps = list(endpoints)
+        if not eps:
+            raise ValueError("at least one voter endpoint is required")
+        if len(set(eps)) != len(eps):
+            raise ValueError("duplicate voter endpoints")
+        self.endpoints = eps
+        self.quorum = len(eps) // 2 + 1
+        self._token = token
+        self._timeout = float(timeout)
+
+    def _call(
+        self, endpoint: str, method: str, path: str, body: dict[str, Any] | None = None
+    ) -> tuple[int, dict[str, Any]] | None:
+        """Return ``(status, payload)`` or None when the voter is unreachable."""
+        try:
+            return request_json(
+                endpoint, method, path, body, token=self._token, timeout=self._timeout
+            )
+        except (TransportError, ValueError):
+            return None
+
+    def create_session(
+        self,
+        session_id: str,
+        owner_id: str,
+        *,
+        network_id: str,
+        model_id: str,
+        revision: str,
+        prompt: str,
+        max_tokens: int,
+        disconnect_policy: str,
+    ) -> dict[str, Any]:
+        """Create the session on every voter. Requires a quorum of acceptances.
+
+        Raises:
+            JournalConflictError: If a quorum holds a conflicting definition.
+            QuorumUnavailableError: If fewer than a quorum accepted.
+        """
+        body = {
+            "session_id": session_id,
+            "owner_id": owner_id,
+            "network_id": network_id,
+            "model_id": model_id,
+            "revision": revision,
+            "prompt": prompt,
+            "max_tokens": max_tokens,
+            "disconnect_policy": disconnect_policy,
+        }
+        ok = 0
+        conflicts = 0
+        session: dict[str, Any] | None = None
+        for ep in self.endpoints:
+            result = self._call(ep, "POST", "/sessions/create", body)
+            if result is None:
+                continue
+            status, payload = result
+            if status == 200:
+                ok += 1
+                session = session or payload.get("session")
+            elif status == 409:
+                conflicts += 1
+        if conflicts >= self.quorum:
+            raise JournalConflictError("session already exists with different parameters")
+        if ok < self.quorum or session is None:
+            raise QuorumUnavailableError(
+                f"create_session accepted by {ok} of {len(self.endpoints)} voters"
+            )
+        return session
+
+    def commit_token(
+        self,
+        session_id: str,
+        epoch: int,
+        pos: int,
+        token_id: int,
+        token_text: str,
+    ) -> int:
+        """Commit one token to all voters. Returns the number of acknowledgements.
+
+        Raises:
+            StaleEpochError: Immediately, if any voter reports a newer epoch.
+            QuorumUnavailableError: If fewer than a quorum acknowledged.
+        """
+        body = {
+            "session_id": session_id,
+            "epoch": epoch,
+            "pos": pos,
+            "token_id": token_id,
+            "token_text": token_text,
+        }
+        ok = 0
+        for ep in self.endpoints:
+            result = self._call(ep, "POST", "/sessions/commit", body)
+            if result is None:
+                continue
+            status, payload = result
+            if status == 200:
+                ok += 1
+            elif status == 409 and payload.get("error") == "stale_epoch":
+                raise StaleEpochError(
+                    f"epoch {epoch} is stale for session {session_id}",
+                    current_epoch=payload.get("current_epoch"),
+                )
+        if ok < self.quorum:
+            raise QuorumUnavailableError(
+                f"commit pos {pos} acknowledged by {ok} of {len(self.endpoints)} voters"
+            )
+        return ok
+
+    def _read_states(self, session_id: str) -> dict[str, dict[str, Any]]:
+        """Return voter payloads for voters holding the session."""
+        states: dict[str, dict[str, Any]] = {}
+        responded = 0
+        for ep in self.endpoints:
+            result = self._call(ep, "GET", f"/sessions/{session_id}")
+            if result is None:
+                continue
+            responded += 1
+            status, payload = result
+            if status == 200:
+                states[ep] = payload
+        if responded < self.quorum:
+            raise QuorumUnavailableError(
+                f"only {responded} of {len(self.endpoints)} voters reachable"
+            )
+        return states
+
+    def acquire_or_fence(
+        self, session_id: str, new_owner_id: str
+    ) -> tuple[dict[str, Any], int, list[dict[str, Any]], list[dict[str, Any]]]:
+        """Take ownership of a session by fencing a quorum to ``max_epoch + 1``.
+
+        Returns:
+            ``(session_state, next_epoch, committed_tokens, closure_certs)``
+            where ``committed_tokens`` is the reconciled, contiguous sequence.
+
+        Raises:
+            SessionNotFoundError: If no voter holds the session.
+            StaleEpochError: If a concurrent owner fenced a higher epoch first.
+            QuorumUnavailableError: If a quorum cannot be reached or fenced.
+            JournalCorruptError: If voters disagree on committed tokens.
+        """
+        states = self._read_states(session_id)
+        if not states:
+            raise SessionNotFoundError(f"session {session_id} unknown to quorum")
+        max_epoch = max(p["session"]["epoch"] for p in states.values())
+        next_epoch = max_epoch + 1
+
+        fenced: dict[str, dict[str, Any]] = {}
+        stale_seen = False
+        stale_epoch_hint: int | None = None
+        for ep in self.endpoints:
+            result = self._call(
+                ep,
+                "POST",
+                "/sessions/fence",
+                {
+                    "session_id": session_id,
+                    "new_owner_id": new_owner_id,
+                    "proposed_epoch": next_epoch,
+                },
+            )
+            if result is None:
+                continue
+            status, payload = result
+            if status == 200:
+                fenced[ep] = payload
+            elif status == 409 and payload.get("error") == "stale_epoch":
+                stale_seen = True
+                stale_epoch_hint = payload.get("current_epoch")
+        if len(fenced) < self.quorum:
+            if stale_seen:
+                raise StaleEpochError(
+                    "a concurrent owner fenced this session first",
+                    current_epoch=stale_epoch_hint,
+                )
+            raise QuorumUnavailableError(
+                f"fence accepted by {len(fenced)} of {len(self.endpoints)} voters"
+            )
+
+        committed = _verified_longest(
+            p["committed_tokens"] for p in fenced.values()
+        )
+        best_ep = max(fenced, key=lambda ep: len(fenced[ep]["committed_tokens"]))
+        session_state = dict(fenced[best_ep]["session"])
+
+        for ep, payload in fenced.items():
+            have = len(payload["committed_tokens"])
+            for tok in committed[have:]:
+                self._call(
+                    ep,
+                    "POST",
+                    "/sessions/commit",
+                    {
+                        "session_id": session_id,
+                        "epoch": next_epoch,
+                        "pos": tok["pos"],
+                        "token_id": tok["token_id"],
+                        "token_text": tok["token_text"],
+                    },
+                )
+
+        certs = [payload["closure_cert"] for payload in fenced.values()]
+        return session_state, next_epoch, committed, certs
+
+    def set_status(
+        self,
+        session_id: str,
+        epoch: int,
+        status: str,
+        snapshot_meta: dict[str, Any] | None = None,
+    ) -> int:
+        """Set the session status on all voters. Returns the acknowledgement count.
+
+        Raises:
+            StaleEpochError: If any voter reports a newer epoch.
+            QuorumUnavailableError: If fewer than a quorum acknowledged.
+        """
+        body: dict[str, Any] = {
+            "session_id": session_id,
+            "epoch": epoch,
+            "status": status,
+        }
+        if snapshot_meta is not None:
+            body["snapshot_meta"] = snapshot_meta
+        ok = 0
+        for ep in self.endpoints:
+            result = self._call(ep, "POST", "/sessions/status", body)
+            if result is None:
+                continue
+            code, payload = result
+            if code == 200:
+                ok += 1
+            elif code == 409 and payload.get("error") == "stale_epoch":
+                raise StaleEpochError(
+                    f"epoch {epoch} is stale for session {session_id}",
+                    current_epoch=payload.get("current_epoch"),
+                )
+        if ok < self.quorum:
+            raise QuorumUnavailableError(
+                f"status acknowledged by {ok} of {len(self.endpoints)} voters"
+            )
+        return ok
+
+    def get_session(self, session_id: str) -> dict[str, Any]:
+        """Return the highest-epoch reconciled state from a quorum.
+
+        Returns:
+            ``{"session", "tokens", "closures", "last_committed_pos"}``.
+
+        Raises:
+            SessionNotFoundError: If no reachable voter holds the session.
+            QuorumUnavailableError: If fewer than a quorum responded.
+            JournalCorruptError: If voters disagree on committed tokens.
+        """
+        states = self._read_states(session_id)
+        if not states:
+            raise SessionNotFoundError(f"session {session_id} unknown to quorum")
+        best = max(states.values(), key=lambda p: p["session"]["epoch"])
+        tokens = _verified_longest(p["tokens"] for p in states.values())
+        closures: dict[int, dict[str, Any]] = {}
+        for payload in states.values():
+            for closure in payload.get("closures", []):
+                closures.setdefault(closure["epoch"], closure)
+        return {
+            "session": best["session"],
+            "tokens": tokens,
+            "closures": [closures[e] for e in sorted(closures)],
+            "last_committed_pos": len(tokens) - 1,
+        }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run one journal voter process until SIGTERM or SIGINT."""
+    parser = argparse.ArgumentParser(prog="swarm_inference.journal")
+    parser.add_argument("--db", required=True)
+    parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--voter-id", required=True)
+    parser.add_argument("--network-id")
+    parser.add_argument("--secret-hex")
+    args = parser.parse_args(argv)
+
+    authority = None
+    if args.secret_hex:
+        if not args.network_id:
+            parser.error("--network-id is required with --secret-hex")
+        authority = NetworkAuthority(args.network_id, bytes.fromhex(args.secret_hex))
+
+    server = JournalVoterServer(
+        args.db, endpoint=args.endpoint, voter_id=args.voter_id, authority=authority
+    )
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    server.start()
+    print(json.dumps({"ready": True, "voter_id": args.voter_id,
+                      "endpoint": server.endpoint}), flush=True)
+    stop.wait()
+    server.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

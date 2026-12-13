@@ -1,0 +1,48 @@
+[
+ {
+  "mode": "none",
+  "bytes_per": 4478976,
+  "counters": {
+   "useful_prefetch": 0,
+   "miss0": 196,
+   "miss1": 165,
+   "evictions": 345
+  },
+  "wasted": 0
+ },
+ {
+  "mode": "bounded",
+  "bytes_per": 4478976,
+  "counters": {
+   "useful_prefetch": 4,
+   "miss0": 204,
+   "miss1": 169,
+   "evictions": 373,
+   "prefetch": 16
+  },
+  "wasted": 12
+ },
+ {
+  "mode": "bounded",
+  "bytes_per": 4478976,
+  "counters": {
+   "useful_prefetch": 4,
+   "miss0": 204,
+   "miss1": 169,
+   "evictions": 373,
+   "prefetch": 16
+  },
+  "wasted": 12
+ },
+ {
+  "mode": "none",
+  "bytes_per": 4478976,
+  "counters": {
+   "useful_prefetch": 0,
+   "miss0": 196,
+   "miss1": 165,
+   "evictions": 345
+  },
+  "wasted": 0
+ }
+]

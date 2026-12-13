@@ -1,0 +1,32 @@
+[
+ [
+  "epoch",
+  "epoch",
+  true
+ ],
+ [
+  "revision",
+  "revision",
+  true
+ ],
+ [
+  "runtime",
+  "runtime",
+  true
+ ],
+ [
+  "layout",
+  "layout",
+  true
+ ],
+ [
+  "ids_sha",
+  "ids_sha",
+  true
+ ],
+ [
+  "state_sha",
+  "state_sha",
+  true
+ ]
+]

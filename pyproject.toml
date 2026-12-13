@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swarm-inference"
+version = "0.1.0"
+description = "Local-first distributed inference architecture with role separation, private network isolation, and landlord-free multi-gateway session continuity"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Lorenzo Alberto Maria Ambrosi", email = "la@thundron.dev" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+lab = ["numpy>=2.0"]
+
+[project.urls]
+Repository = "https://github.com/thundron/swarm-inference"
+
+[project.scripts]
+swarm-inference = "swarm_inference.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["swarm_inference*", "lab*"]

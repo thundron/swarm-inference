@@ -1,0 +1,842 @@
+[
+  {
+    "fault": "oneway",
+    "threshold": 3,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.1036779172718525,
+        "timeouts": 3
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.10045841708779335,
+        "timeouts": 3
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.10276162484660745,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 9,
+      "dups": 9,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 1,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.03781350003555417,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.03868045890703797,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.037486250046640635,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 1,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.038382458966225386,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03936183359473944,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03843083279207349,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 1,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.036595750134438276,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.03820445807650685,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.03723733266815543,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 1,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.03796591563150287,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03899416606873274,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03807654092088342,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "oneway",
+    "threshold": 3,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.10424525011330843,
+        "timeouts": 3
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.10397704178467393,
+        "timeouts": 3
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.10397025011479855,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 9,
+      "dups": 9,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 3,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.07091604080051184,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07104941690340638,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.0711429170332849,
+        "timeouts": 7
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 21,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 3,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.006904541049152613,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.006884292233735323,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.006869125179946423,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 3,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.07102891709655523,
+        "timeouts": 2
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07178454240784049,
+        "timeouts": 2
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07098904065787792,
+        "timeouts": 2
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 6,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 3,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.10111816599965096,
+        "timeouts": 3
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.1034411252476275,
+        "timeouts": 3
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.10096474969759583,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 1,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.03918850002810359,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.039243041072040796,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.03926145890727639,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "oneway",
+    "threshold": 1,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.03796912496909499,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.037377291824668646,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.03767766710370779,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 3,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 1,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.03934745769947767,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.039403666742146015,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.03931112540885806,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 3,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.1016526659950614,
+        "timeouts": 3
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.10297891683876514,
+        "timeouts": 3
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.10335870832204819,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 1,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.03914074972271919,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.039151167031377554,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.037190542090684175,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "oneway",
+    "threshold": 1,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": 7,
+        "maxgap": 0.03781262505799532,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.038522208109498024,
+        "timeouts": 1
+      },
+      {
+        "switch": 7,
+        "maxgap": 0.03796645812690258,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 3,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 1,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.007584791164845228,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.0077500841580331326,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.0076796249486505985,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 3,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.07068862486630678,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07124891597777605,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07174837496131659,
+        "timeouts": 7
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 21,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 1,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.007340084295719862,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.00795504217967391,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.007120290771126747,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "vanish",
+    "threshold": 3,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.1033774996176362,
+        "timeouts": 3
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.10415695793926716,
+        "timeouts": 3
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.10414362512528896,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "oneway",
+    "threshold": 3,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.101841083727777,
+        "timeouts": 3
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.10175024997442961,
+        "timeouts": 3
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.10154366679489613,
+        "timeouts": 3
+      }
+    ],
+    "counts": {
+      "stale": 9,
+      "dups": 9,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 3,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.06595975020900369,
+        "timeouts": 2
+      },
+      {
+        "switch": null,
+        "maxgap": 0.04078291682526469,
+        "timeouts": 1
+      },
+      {
+        "switch": null,
+        "maxgap": 0.0664256252348423,
+        "timeouts": 2
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 5,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 1,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.01485125022009015,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.009621582925319672,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.013749041128903627,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 3,
+    "seed": 0,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.07258541602641344,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07215466722846031,
+        "timeouts": 7
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07181183295324445,
+        "timeouts": 7
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 21,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 3,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.007146958727389574,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.00759562524035573,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.007268624845892191,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "healthy",
+    "threshold": 3,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.00761799979954958,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.00763837480917573,
+        "timeouts": 0
+      },
+      {
+        "switch": null,
+        "maxgap": 0.007542208768427372,
+        "timeouts": 0
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 1,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.039017749950289726,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.0391827910207212,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03820808418095112,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "pause",
+    "threshold": 3,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": null,
+        "maxgap": 0.07096099993214011,
+        "timeouts": 2
+      },
+      {
+        "switch": null,
+        "maxgap": 0.06790783302858472,
+        "timeouts": 2
+      },
+      {
+        "switch": null,
+        "maxgap": 0.07087374990805984,
+        "timeouts": 2
+      }
+    ],
+    "counts": {
+      "stale": 0,
+      "dups": 6,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "flap",
+    "threshold": 1,
+    "seed": 1,
+    "workers": [
+      {
+        "switch": 8,
+        "maxgap": 0.03921658266335726,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.03940108325332403,
+        "timeouts": 1
+      },
+      {
+        "switch": 8,
+        "maxgap": 0.0390730001963675,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 0,
+      "committed": 96,
+      "timeout": 0
+    }
+  },
+  {
+    "fault": "oneway",
+    "threshold": 1,
+    "seed": 2,
+    "workers": [
+      {
+        "switch": 9,
+        "maxgap": 0.03830795828253031,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03565658302977681,
+        "timeouts": 1
+      },
+      {
+        "switch": 9,
+        "maxgap": 0.03994966624304652,
+        "timeouts": 1
+      }
+    ],
+    "counts": {
+      "stale": 3,
+      "dups": 3,
+      "committed": 96,
+      "timeout": 0
+    }
+  }
+]

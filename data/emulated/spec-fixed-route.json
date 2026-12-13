@@ -1,0 +1,6532 @@
+{
+  "utc": "2026-11-19T12:05:20.183452+00:00",
+  "args": {
+    "peers": 2,
+    "stages": 2,
+    "rtts": "0,50,200",
+    "rate": 100,
+    "tokens": 40,
+    "repeat": 2,
+    "profile": null,
+    "prompt_ids": "1",
+    "draft_lengths": "0,2,4,8"
+  },
+  "runs": [
+    {
+      "target_rtt_ms": "local",
+      "route": [
+        "baseline"
+      ],
+      "ttft_ms": 0.5461055552586913,
+      "itl_p50_ms": 0.3861255245283246,
+      "itl_p95_ms": 0.4927009576931594,
+      "decode_tok_s": 2507.549626825406,
+      "trials": [
+        {
+          "rtts_ms": [],
+          "tokens": [
+            403,
+            407,
+            261,
+            378,
+            432,
+            383,
+            286,
+            261,
+            376,
+            298,
+            315,
+            421,
+            395,
+            317,
+            426,
+            338,
+            401,
+            396,
+            267,
+            337,
+            410,
+            408,
+            419,
+            292,
+            411,
+            322,
+            265,
+            282,
+            295,
+            433,
+            426,
+            385,
+            328,
+            432,
+            358,
+            394,
+            261,
+            370,
+            432,
+            352
+          ]
+        },
+        {
+          "rtts_ms": [],
+          "tokens": [
+            403,
+            407,
+            261,
+            378,
+            432,
+            383,
+            286,
+            261,
+            376,
+            298,
+            315,
+            421,
+            395,
+            317,
+            426,
+            338,
+            401,
+            396,
+            267,
+            337,
+            410,
+            408,
+            419,
+            292,
+            411,
+            322,
+            265,
+            282,
+            295,
+            433,
+            426,
+            385,
+            328,
+            432,
+            358,
+            394,
+            261,
+            370,
+            432,
+            352
+          ]
+        }
+      ],
+      "itl_samples_ms": [
+        0.5065840668976307,
+        0.39200112223625183,
+        0.37779216654598713,
+        0.3628761041909456,
+        0.3613338340073824,
+        0.5094599910080433,
+        0.3925429191440344,
+        0.3855428658425808,
+        0.3729590680450201,
+        0.38262619636952877,
+        0.38579199463129044,
+        0.3667930141091347,
+        0.3579591866582632,
+        0.3647508565336466,
+        0.4012088757008314,
+        0.38887583650648594,
+        0.3706670831888914,
+        0.37387595511972904,
+        0.41033397428691387,
+        0.38320920430123806,
+        0.367708969861269,
+        0.39446004666388035,
+        0.3624169621616602,
+        0.3669590223580599,
+        0.4028759431093931,
+        0.3987508825957775,
+        0.3943750634789467,
+        0.36487518809735775,
+        0.49025099724531174,
+        0.40962593629956245,
+        0.519708963111043,
+        0.36816694773733616,
+        0.4398350138217211,
+        0.4112508613616228,
+        0.40854187682271004,
+        0.39912620559334755,
+        0.39500114507973194,
+        0.4877920728176832,
+        0.39750104770064354,
+        0.3856669645756483,
+        0.4579590167850256,
+        0.42758393101394176,
+        0.3904169425368309,
+        0.46237604692578316,
+        0.38520898669958115,
+        0.3610840067267418,
+        0.3968758974224329,
+        0.3864590544253588,
+        0.3735839854925871,
+        0.37762592546641827,
+        0.5714599974453449,
+        0.3961671609431505,
+        0.3747090231627226,
+        0.38383412174880505,
+        0.357125885784626,
+        0.3701669629663229,
+        0.3586679231375456,
+        0.3640840295702219,
+        0.3669180441647768,
+        0.35729212686419487,
+        0.38250116631388664,
+        0.38250116631388664,
+        0.34962594509124756,
+        0.37508411332964897,
+        0.4210839979350567,
+        0.40696002542972565,
+        0.48970896750688553,
+        0.42208400554955006,
+        0.4610009491443634,
+        0.3701678942888975,
+        0.4011669661849737,
+        0.359375961124897,
+        0.3785009030252695,
+        0.35720900632441044,
+        0.39125094190239906,
+        0.38829189725220203,
+        0.38895895704627037,
+        0.4489179700613022
+      ],
+      "ttft_samples_ms": [
+        0.636835116893053,
+        0.45537599362432957
+      ]
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.1108769103884697,
+          "target_call_ms": 1.1043769773095846
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.7982940878719091,
+          "target_call_ms": 0.7922521326690912
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.2076268903911114,
+          "target_call_ms": 1.2035439722239971
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8173349779099226,
+          "target_call_ms": 0.8137098047882318
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.1210441589355469,
+          "target_call_ms": 1.1186690535396338
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.0842098854482174,
+          "target_call_ms": 1.0796268470585346
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9236689656972885,
+          "target_call_ms": 0.920209800824523
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9404600132256746,
+          "target_call_ms": 0.9362099226564169
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.2415861710906029,
+          "target_call_ms": 1.2381281703710556
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9552929550409317,
+          "target_call_ms": 0.9527511429041624
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.0538778733462095,
+          "target_call_ms": 1.0502110235393047
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8957930840551853,
+          "target_call_ms": 0.8927099406719208
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8533350192010403,
+          "target_call_ms": 0.8515850640833378
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8982929866760969,
+          "target_call_ms": 0.89645991101861
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9941270109266043,
+          "target_call_ms": 0.9907521307468414
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.025293953716755,
+          "target_call_ms": 1.023168908432126
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9300850797444582,
+          "target_call_ms": 0.928001943975687
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8857098873704672,
+          "target_call_ms": 0.8831259328871965
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8872940670698881,
+          "target_call_ms": 0.8852519094944
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9426269680261612,
+          "target_call_ms": 0.9409599006175995
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8495431393384933,
+          "target_call_ms": 0.8467521984130144
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8580018766224384,
+          "target_call_ms": 0.8559189736843109
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9345430880784988,
+          "target_call_ms": 0.9321679826825857
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.1949189938604832,
+          "target_call_ms": 1.1932521592825651
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.112168887630105,
+          "target_call_ms": 1.1095020454376936
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9078350849449635,
+          "target_call_ms": 0.9049600921571255
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.87404390797019,
+          "target_call_ms": 0.8717940654605627
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9343770798295736,
+          "target_call_ms": 0.9326271247118711
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8959600236266851,
+          "target_call_ms": 0.8938771206885576
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.044542994350195,
+          "target_call_ms": 1.0402931366115808
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9235020261257887,
+          "target_call_ms": 0.9213350713253021
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8488770108669996,
+          "target_call_ms": 0.8467521984130144
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8607518393546343,
+          "target_call_ms": 0.8587939664721489
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9130851831287146,
+          "target_call_ms": 0.9109601378440857
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8383768144994974,
+          "target_call_ms": 0.8354189340025187
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8432101458311081,
+          "target_call_ms": 0.8412941824644804
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.7990009617060423,
+          "target_call_ms": 0.7973760366439819
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.9252519812434912,
+          "target_call_ms": 0.9236689656972885
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.097709871828556,
+          "target_call_ms": 1.0959177743643522
+        }
+      ],
+      "rtts_ms": [
+        0.15483400784432888
+      ],
+      "ttft_ms": 1.6637530643492937,
+      "decode_tok_s": 1047.7524782532548,
+      "committed_per_call": 1.0
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.4128809347748756,
+          "target_call_ms": 2.186546102166176
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.332089865580201,
+          "target_call_ms": 2.3261290043592453
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.077506087720394,
+          "target_call_ms": 2.3335039149969816
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.4245899878442287,
+          "target_call_ms": 2.6080049574375153
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.0336729250848293,
+          "target_call_ms": 2.371879993006587
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 3.2219230197370052,
+          "target_call_ms": 2.185545861721039
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 3.1105901580303907,
+          "target_call_ms": 2.203921088948846
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.7958389837294817,
+          "target_call_ms": 2.1528799552470446
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.8896299190819263,
+          "target_call_ms": 2.1391708869487047
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 2.9732980765402317,
+          "target_call_ms": 2.3289630189538
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 4.548758966848254,
+          "target_call_ms": 3.2990900799632072
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 3.821715945377946,
+          "target_call_ms": 2.4607970844954252
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 3.789881942793727,
+          "target_call_ms": 3.09325591661036
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.9123390559107065,
+          "target_call_ms": 2.1398370154201984
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 2.929172944277525,
+          "target_call_ms": 2.2290879860520363
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.1785480678081512,
+          "target_call_ms": 2.3602130822837353
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.218342015519738,
+          "target_call_ms": 3.0097560957074165
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.613382112234831,
+          "target_call_ms": 2.359755104407668
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.157922998070717,
+          "target_call_ms": 2.4555050767958164
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.6692568100988865,
+          "target_call_ms": 2.5700880214571953
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 4.131674999371171,
+          "target_call_ms": 3.283464815467596
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.352052161470056,
+          "target_call_ms": 3.78859112970531
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.633094813674688,
+          "target_call_ms": 4.257300868630409
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 6.075012031942606,
+          "target_call_ms": 4.616925958544016
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 6.749096093699336,
+          "target_call_ms": 3.3500059507787228
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.438046969473362,
+          "target_call_ms": 1.9738369155675173
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.1453790832310915,
+          "target_call_ms": 2.1400870755314827
+        }
+      ],
+      "rtts_ms": [
+        0.20791706629097462
+      ],
+      "ttft_ms": 1.2622950598597527,
+      "decode_tok_s": 391.4259766935901,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.675926174968481,
+          "target_call_ms": 2.9301310423761606
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.8367198798805475,
+          "target_call_ms": 3.4068399108946323
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.005426937714219,
+          "target_call_ms": 3.4886738285422325
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.567967029288411,
+          "target_call_ms": 3.1410478986799717
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.202842013910413,
+          "target_call_ms": 2.9259640723466873
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 4.673551069572568,
+          "target_call_ms": 3.3395071513950825
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 4.2080499697476625,
+          "target_call_ms": 2.959548030048609
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.144133068621159,
+          "target_call_ms": 2.9514641501009464
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.48884186334908,
+          "target_call_ms": 3.312506014481187
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 4.445675993338227,
+          "target_call_ms": 3.081714967265725
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 4.771508974954486,
+          "target_call_ms": 3.207838861271739
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 4.559801192954183,
+          "target_call_ms": 3.189631039276719
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.569633863866329,
+          "target_call_ms": 2.990047913044691
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 3.830882953479886,
+          "target_call_ms": 2.6340889744460583
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.551881993189454,
+          "target_call_ms": 2.4719219654798508
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.6067981272935867,
+          "target_call_ms": 2.564087975770235
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.404759034514427,
+          "target_call_ms": 3.34979803301394
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.192674998193979,
+          "target_call_ms": 2.8947140090167522
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.121467005461454,
+          "target_call_ms": 2.9198811389505863
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 3.9807159919291735,
+          "target_call_ms": 2.845131093636155
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.127299878746271,
+          "target_call_ms": 2.9157139360904694
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.161841003224254,
+          "target_call_ms": 2.938588848337531
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.8495481237769127,
+          "target_call_ms": 2.0278790034353733
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.227711956948042,
+          "target_call_ms": 1.7320450861006975
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.5784620773047209,
+          "target_call_ms": 1.2338361702859402
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.8040429092943668,
+          "target_call_ms": 0.8010850287973881
+        }
+      ],
+      "rtts_ms": [
+        0.1562919933348894
+      ],
+      "ttft_ms": 1.3565858826041222,
+      "decode_tok_s": 376.49088913094005,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 9.005808969959617,
+          "target_call_ms": 5.97801199182868
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 8.816101122647524,
+          "target_call_ms": 6.217471091076732
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 9.117017965763807,
+          "target_call_ms": 6.378846010193229
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 7.996266009286046,
+          "target_call_ms": 5.469636060297489
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 7.840848993510008,
+          "target_call_ms": 5.417803069576621
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 8.085056906566024,
+          "target_call_ms": 5.387801909819245
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 8.712101029232144,
+          "target_call_ms": 6.293596001341939
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 8.31939117051661,
+          "target_call_ms": 5.795678123831749
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 8.349017007276416,
+          "target_call_ms": 5.9247619938105345
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 7.532472955062985,
+          "target_call_ms": 5.060259951278567
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 7.133763981983066,
+          "target_call_ms": 4.856508923694491
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 6.534429965540767,
+          "target_call_ms": 4.405884072184563
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 6.407636916264892,
+          "target_call_ms": 4.341674968600273
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 6.592847174033523,
+          "target_call_ms": 4.542509093880653
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 6.374345859512687,
+          "target_call_ms": 4.3488419614732265
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.838636076077819,
+          "target_call_ms": 3.8619660772383213
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.893470020964742,
+          "target_call_ms": 3.954340936616063
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.780220031738281,
+          "target_call_ms": 3.950841026380658
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 6.134970812126994,
+          "target_call_ms": 4.2730087880045176
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.811257192865014,
+          "target_call_ms": 2.4955461267381907
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.8940478805452585,
+          "target_call_ms": 2.041463041678071
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.384171122685075,
+          "target_call_ms": 1.74117018468678
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.9049618858844042,
+          "target_call_ms": 1.3947938568890095
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.2649190612137318,
+          "target_call_ms": 1.0022521018981934
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6278350483626127,
+          "target_call_ms": 0.626167980954051
+        }
+      ],
+      "rtts_ms": [
+        0.19270903430879116
+      ],
+      "ttft_ms": 1.3371279928833246,
+      "decode_tok_s": 254.31753715640076,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.076884990558028,
+          "target_call_ms": 3.2154640648514032
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.644967848435044,
+          "target_call_ms": 3.130547935143113
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.683676175773144,
+          "target_call_ms": 3.2600481063127518
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.560425877571106,
+          "target_call_ms": 2.983090002089739
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.363092128187418,
+          "target_call_ms": 2.940922975540161
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 4.502382827922702,
+          "target_call_ms": 2.9933799523860216
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 4.530968144536018,
+          "target_call_ms": 3.130965167656541
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.84963390044868,
+          "target_call_ms": 3.40875587426126
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.552843049168587,
+          "target_call_ms": 3.0867978930473328
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 4.484799923375249,
+          "target_call_ms": 3.055213950574398
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 4.515634151175618,
+          "target_call_ms": 3.069089027121663
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.847842967137694,
+          "target_call_ms": 3.2421729993075132
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 4.608259070664644,
+          "target_call_ms": 3.080173162743449
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.823509836569428,
+          "target_call_ms": 3.3117979764938354
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 5.202176980674267,
+          "target_call_ms": 3.5502989776432514
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.994010087102652,
+          "target_call_ms": 3.388090059161186
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.8362179659307,
+          "target_call_ms": 3.3222988713532686
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 4.987342981621623,
+          "target_call_ms": 3.4552570432424545
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 5.186551949009299,
+          "target_call_ms": 3.48513200879097
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.406840143725276,
+          "target_call_ms": 2.443047007545829
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.9125469736754894,
+          "target_call_ms": 2.073711948469281
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.1494629327207804,
+          "target_call_ms": 1.5723779797554016
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.629711128771305,
+          "target_call_ms": 1.2472940143197775
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.201168866828084,
+          "target_call_ms": 0.9845849126577377
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6222100928425789,
+          "target_call_ms": 0.6209600251168013
+        }
+      ],
+      "rtts_ms": [
+        0.09908294305205345
+      ],
+      "ttft_ms": 0.8828761056065559,
+      "decode_tok_s": 381.7049371911656,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 3.1224649865180254,
+          "target_call_ms": 1.9874211866408587
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.684921957552433,
+          "target_call_ms": 1.9566710107028484
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.5082130450755358,
+          "target_call_ms": 1.771087059751153
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6212967932224274,
+          "target_call_ms": 1.8959618173539639
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6154632214456797,
+          "target_call_ms": 1.8854201771318913
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 2.547421958297491,
+          "target_call_ms": 1.827920088544488
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 2.656129887327552,
+          "target_call_ms": 1.9344198517501354
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6536299847066402,
+          "target_call_ms": 1.9368368666619062
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.586964052170515,
+          "target_call_ms": 1.8469200003892183
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 2.543837996199727,
+          "target_call_ms": 1.8390449695289135
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 2.8729639016091824,
+          "target_call_ms": 1.9835869316011667
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 2.6029220316559076,
+          "target_call_ms": 1.86175387352705
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.621171995997429,
+          "target_call_ms": 1.8936698324978352
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 2.5626299902796745,
+          "target_call_ms": 1.8208788242191076
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.599547151476145,
+          "target_call_ms": 1.8678789492696524
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.612462965771556,
+          "target_call_ms": 1.8661280628293753
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6647138874977827,
+          "target_call_ms": 1.8969199154525995
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.571213059127331,
+          "target_call_ms": 1.8470450304448605
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6749640237540007,
+          "target_call_ms": 1.9293790683150291
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 2.664671977981925,
+          "target_call_ms": 1.9134199246764183
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.6279641315340996,
+          "target_call_ms": 1.8940460868179798
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.676422009244561,
+          "target_call_ms": 1.9049211405217648
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.2355038672685623,
+          "target_call_ms": 1.6667949967086315
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.5856700483709574,
+          "target_call_ms": 1.217168988659978
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.125959912315011,
+          "target_call_ms": 0.9262098465114832
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6022101733833551,
+          "target_call_ms": 0.6011680234223604
+        }
+      ],
+      "rtts_ms": [
+        0.09549991227686405
+      ],
+      "ttft_ms": 0.803543021902442,
+      "decode_tok_s": 610.8894808359405,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.1006290335208178,
+          "target_call_ms": 1.3783778995275497
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.8839200492948294,
+          "target_call_ms": 1.4046691358089447
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.7903370317071676,
+          "target_call_ms": 1.3077110052108765
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6443778295069933,
+          "target_call_ms": 1.2492940295487642
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.644170144572854,
+          "target_call_ms": 1.2469191569834948
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 1.667003845795989,
+          "target_call_ms": 1.288002822548151
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 1.901503186672926,
+          "target_call_ms": 1.3673771172761917
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6442539636045694,
+          "target_call_ms": 1.271544024348259
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.5596689190715551,
+          "target_call_ms": 1.1964598670601845
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 1.539336983114481,
+          "target_call_ms": 1.1780860368162394
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 1.8161700572818518,
+          "target_call_ms": 1.2367519084364176
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 1.9280039705336094,
+          "target_call_ms": 1.2503780890256166
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 1.5659609343856573,
+          "target_call_ms": 1.1962938588112593
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6437540762126446,
+          "target_call_ms": 1.2688778806477785
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 1.599085982888937,
+          "target_call_ms": 1.2061269953846931
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.760086975991726,
+          "target_call_ms": 1.3125028926879168
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6934201121330261,
+          "target_call_ms": 1.199627062305808
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6161699313670397,
+          "target_call_ms": 1.2141279876232147
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6698359977453947,
+          "target_call_ms": 1.260668970644474
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.6343370079994202,
+          "target_call_ms": 1.2242940720170736
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 1.8435448873788118,
+          "target_call_ms": 1.383668975904584
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 2.1912551019340754,
+          "target_call_ms": 1.5424620360136032
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.8694200552999973,
+          "target_call_ms": 1.4006691053509712
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.8015040550380945,
+          "target_call_ms": 1.305336132645607
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.8739618826657534,
+          "target_call_ms": 1.3185450807213783
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 1.2290019076317549,
+          "target_call_ms": 0.9965437930077314
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6053349934518337,
+          "target_call_ms": 0.6031678058207035
+        }
+      ],
+      "rtts_ms": [
+        0.10841712355613708
+      ],
+      "ttft_ms": 0.7726270705461502,
+      "decode_tok_s": 853.0920961908961,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 0.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.716793118044734,
+          "target_call_ms": 0.7127930875867605
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6909179501235485,
+          "target_call_ms": 0.6872930098325014
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.7177100051194429,
+          "target_call_ms": 0.7157518994063139
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5992089863866568,
+          "target_call_ms": 0.5967509932816029
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5476679652929306,
+          "target_call_ms": 0.5461678374558687
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5669181700795889,
+          "target_call_ms": 0.5648350343108177
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5387919954955578,
+          "target_call_ms": 0.5373761523514986
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5389179568737745,
+          "target_call_ms": 0.5378341302275658
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5294180009514093,
+          "target_call_ms": 0.5285430233925581
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5204589106142521,
+          "target_call_ms": 0.5193338729441166
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5812509916722775,
+          "target_call_ms": 0.5803338717669249
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5883770063519478,
+          "target_call_ms": 0.586376991122961
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.676293158903718,
+          "target_call_ms": 0.6735019851475954
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6201257929205894,
+          "target_call_ms": 0.6185008678585291
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6482091266661882,
+          "target_call_ms": 0.6469180807471275
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6463769823312759,
+          "target_call_ms": 0.6451678927987814
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6067929789423943,
+          "target_call_ms": 0.6058770231902599
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5529171321541071,
+          "target_call_ms": 0.5519171245396137
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5563758313655853,
+          "target_call_ms": 0.5554589442908764
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5645020864903927,
+          "target_call_ms": 0.5635849665850401
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6214170716702938,
+          "target_call_ms": 0.6205840036273003
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5972099024802446,
+          "target_call_ms": 0.596251105889678
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5336259491741657,
+          "target_call_ms": 0.5325840320438147
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5429589655250311,
+          "target_call_ms": 0.5420418456196785
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5491680931299925,
+          "target_call_ms": 0.5480840336531401
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.6034180987626314,
+          "target_call_ms": 0.6022101733833551
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5475007928907871,
+          "target_call_ms": 0.5465839058160782
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5458351224660873,
+          "target_call_ms": 0.5447100847959518
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5478339735418558,
+          "target_call_ms": 0.5470009054988623
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5656681023538113,
+          "target_call_ms": 0.56479312479496
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5571669898927212,
+          "target_call_ms": 0.556084094569087
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5438770167529583,
+          "target_call_ms": 0.5429601296782494
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5425838753581047,
+          "target_call_ms": 0.5417929496616125
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5416260100901127,
+          "target_call_ms": 0.5405840929597616
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5661260802298784,
+          "target_call_ms": 0.5652930121868849
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.546417897567153,
+          "target_call_ms": 0.5455850623548031
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5455429200083017,
+          "target_call_ms": 0.5446258001029491
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.567292096093297,
+          "target_call_ms": 0.566375907510519
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 0.5572100635617971,
+          "target_call_ms": 0.5562929436564445
+        }
+      ],
+      "rtts_ms": [
+        0.13816682621836662
+      ],
+      "ttft_ms": 0.778876943513751,
+      "decode_tok_s": 1723.337731817594,
+      "committed_per_call": 1.0
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.20073394291103,
+          "target_call_ms": 55.16994185745716
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.2080660816282,
+          "target_call_ms": 54.198441095650196
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.88231794536114,
+          "target_call_ms": 55.87419285438955
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.88324207626283,
+          "target_call_ms": 58.875157963484526
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.65732799470425,
+          "target_call_ms": 60.62557804398239
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.81686399132013,
+          "target_call_ms": 57.80428112484515
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.167533880099654,
+          "target_call_ms": 59.154616901651025
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.852453112602234,
+          "target_call_ms": 60.842952923849225
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.85015192627907,
+          "target_call_ms": 55.836401879787445
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.24927517399192,
+          "target_call_ms": 55.24190003052354
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.829815005883574,
+          "target_call_ms": 53.802523063495755
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.92311190068722,
+          "target_call_ms": 56.91323708742857
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.901150055229664,
+          "target_call_ms": 54.89177512936294
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.497070007026196,
+          "target_call_ms": 56.48682010360062
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.62616081908345,
+          "target_call_ms": 60.612493893131614
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.39873608015478,
+          "target_call_ms": 56.38281907886267
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.56582000665367,
+          "target_call_ms": 56.55361106619239
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.48177410289645,
+          "target_call_ms": 54.47094119153917
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.765526834875345,
+          "target_call_ms": 55.75856799259782
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.42285318672657,
+          "target_call_ms": 52.41510318592191
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.936486857011914,
+          "target_call_ms": 56.92911194637418
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.281329952180386,
+          "target_call_ms": 61.27157900482416
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.189862011000514,
+          "target_call_ms": 57.1814039722085
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.96706899814308,
+          "target_call_ms": 55.95977697521448
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.83831316046417,
+          "target_call_ms": 52.830229979008436
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.47140182554722,
+          "target_call_ms": 56.461443891748786
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.44719714857638,
+          "target_call_ms": 57.434112997725606
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.336652021855116,
+          "target_call_ms": 56.323027005419135
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.94028099626303,
+          "target_call_ms": 57.9274061601609
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.046275025233626,
+          "target_call_ms": 55.0290672108531
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.37252999097109,
+          "target_call_ms": 57.36807198263705
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.00880998745561,
+          "target_call_ms": 52.004351979121566
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.395233910530806,
+          "target_call_ms": 55.38689997047186
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.02376889064908,
+          "target_call_ms": 52.01505986042321
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.80306821502745,
+          "target_call_ms": 55.795776192098856
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.74460979551077,
+          "target_call_ms": 55.73835992254317
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.954485200345516,
+          "target_call_ms": 55.948193185031414
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.451686933636665,
+          "target_call_ms": 52.44714510627091
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.1940208747983,
+          "target_call_ms": 53.18814585916698
+        }
+      ],
+      "rtts_ms": [
+        55.67877599969506
+      ],
+      "ttft_ms": 55.45973405241966,
+      "decode_tok_s": 17.811610167719685,
+      "committed_per_call": 1.0
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.00562114827335,
+          "target_call_ms": 59.422200080007315
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.25199585221708,
+          "target_call_ms": 59.58540900610387
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.35192020237446,
+          "target_call_ms": 63.781251199543476
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.5635707937181,
+          "target_call_ms": 56.15623481571674
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.255492174997926,
+          "target_call_ms": 57.89511417970061
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 61.252869898453355,
+          "target_call_ms": 60.16907701268792
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 63.400873914361,
+          "target_call_ms": 61.85774598270655
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.75382206775248,
+          "target_call_ms": 56.635736022144556
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.95886796154082,
+          "target_call_ms": 57.98511393368244
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 60.761911096051335,
+          "target_call_ms": 59.59553411230445
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 57.14452895335853,
+          "target_call_ms": 55.36956689320505
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 62.864372972398996,
+          "target_call_ms": 60.5373268481344
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 60.03753514960408,
+          "target_call_ms": 58.44190716743469
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.46678093075752,
+          "target_call_ms": 56.57936097122729
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 65.16458606347442,
+          "target_call_ms": 63.81362513639033
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.12754184566438,
+          "target_call_ms": 61.91245396621525
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.10694815590978,
+          "target_call_ms": 56.80369515903294
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.33303784392774,
+          "target_call_ms": 60.914536006748676
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.5612901058048,
+          "target_call_ms": 60.73724408634007
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.166074031963944,
+          "target_call_ms": 58.02503018639982
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 57.925863889977336,
+          "target_call_ms": 56.53765285387635
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.049153139814734,
+          "target_call_ms": 55.038483114913106
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.645352901890874,
+          "target_call_ms": 52.044976968318224
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.162689950317144,
+          "target_call_ms": 53.28406300395727
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.379114139825106,
+          "target_call_ms": 56.893778033554554
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.84673895686865,
+          "target_call_ms": 56.61802808754146
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.68398800864816,
+          "target_call_ms": 57.67757212743163
+        }
+      ],
+      "rtts_ms": [
+        55.72785879485309
+      ],
+      "ttft_ms": 59.3385340180248,
+      "decode_tok_s": 24.160237502356267,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.12757814116776,
+          "target_call_ms": 58.030113112181425
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.53577989526093,
+          "target_call_ms": 55.67723396234214
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.09532308578491,
+          "target_call_ms": 57.22852796316147
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.39525098539889,
+          "target_call_ms": 61.52403703890741
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.9036949891597,
+          "target_call_ms": 54.71652396954596
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 55.52356690168381,
+          "target_call_ms": 53.71106299571693
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 54.32885605841875,
+          "target_call_ms": 52.881645038723946
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.71877201832831,
+          "target_call_ms": 52.799103083088994
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.99223091080785,
+          "target_call_ms": 53.09227085672319
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 53.92231303267181,
+          "target_call_ms": 52.91952006518841
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 54.373190039768815,
+          "target_call_ms": 53.32489591091871
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 62.868623062968254,
+          "target_call_ms": 61.92308012396097
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.47691500559449,
+          "target_call_ms": 61.96274608373642
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 63.50254104472697,
+          "target_call_ms": 60.20990922115743
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.576373970136046,
+          "target_call_ms": 61.72449607402086
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.59304294548929,
+          "target_call_ms": 61.99641292914748
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.50795489177108,
+          "target_call_ms": 59.86974202096462
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.18504598736763,
+          "target_call_ms": 63.51566594094038
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.35120717994869,
+          "target_call_ms": 60.832702089101076
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 66.09054584987462,
+          "target_call_ms": 63.82220797240734
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.15408111549914,
+          "target_call_ms": 60.70603500120342
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.71212494559586,
+          "target_call_ms": 60.171450953930616
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.73450488597155,
+          "target_call_ms": 64.34058398008347
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.65282511897385,
+          "target_call_ms": 57.87194590084255
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.244697051122785,
+          "target_call_ms": 57.24361212924123
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.195868998765945,
+          "target_call_ms": 61.18382699787617
+        }
+      ],
+      "rtts_ms": [
+        56.59740301780403
+      ],
+      "ttft_ms": 57.00794397853315,
+      "decode_tok_s": 24.781369416553883,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.63011106662452,
+          "target_call_ms": 54.62002311833203
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.46215099841356,
+          "target_call_ms": 54.7678149305284
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.02944293059409,
+          "target_call_ms": 54.389688884839416
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.09932202100754,
+          "target_call_ms": 56.45348597317934
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.072524981573224,
+          "target_call_ms": 54.49118884280324
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 58.71699005365372,
+          "target_call_ms": 57.143653044477105
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 63.53729008696973,
+          "target_call_ms": 61.5459110122174
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.717284912243485,
+          "target_call_ms": 56.757943937554955
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.60215003788471,
+          "target_call_ms": 53.93872992135584
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 56.03485903702676,
+          "target_call_ms": 54.43893908523023
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 57.89757100865245,
+          "target_call_ms": 56.25794315710664
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.42581800930202,
+          "target_call_ms": 54.79306518100202
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 56.18331697769463,
+          "target_call_ms": 54.549147142097354
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.27387294732034,
+          "target_call_ms": 61.20507698506117
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.92221388220787,
+          "target_call_ms": 62.67620483413339
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 69.82726114802063,
+          "target_call_ms": 64.62241802364588
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 68.69721692055464,
+          "target_call_ms": 64.15395787917078
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.88349900953472,
+          "target_call_ms": 59.555240906775
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 67.05517205409706,
+          "target_call_ms": 62.429663026705384
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.120535945519805,
+          "target_call_ms": 57.8124460298568
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.9155030734837,
+          "target_call_ms": 63.048372976481915
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.58494487963617,
+          "target_call_ms": 55.828149896115065
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.907022112980485,
+          "target_call_ms": 53.34981204941869
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.533853963017464,
+          "target_call_ms": 53.15993702970445
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 50.94247288070619,
+          "target_call_ms": 50.93880696222186
+        }
+      ],
+      "rtts_ms": [
+        55.83231779746711
+      ],
+      "ttft_ms": 55.95231684856117,
+      "decode_tok_s": 26.1556715659462,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.39754001237452,
+          "target_call_ms": 58.77232295460999
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.97683602012694,
+          "target_call_ms": 61.44691095687449
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.130499958992,
+          "target_call_ms": 60.35232590511441
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 71.99251395650208,
+          "target_call_ms": 67.43033905513585
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 72.01505708508193,
+          "target_call_ms": 66.5108379907906
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 62.60216305963695,
+          "target_call_ms": 58.407697128131986
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 62.56332900375128,
+          "target_call_ms": 58.17611305974424
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.67704195529222,
+          "target_call_ms": 60.153450118377805
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.10766602493823,
+          "target_call_ms": 60.24353299289942
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 62.51153792254627,
+          "target_call_ms": 58.759531006217
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 63.719457015395164,
+          "target_call_ms": 59.29299001581967
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.08712789602578,
+          "target_call_ms": 62.46049585752189
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 71.19851210154593,
+          "target_call_ms": 67.60646402835846
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 67.38996389321983,
+          "target_call_ms": 62.57120380178094
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.45016914606094,
+          "target_call_ms": 61.1381190828979
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.95262994617224,
+          "target_call_ms": 62.845956068485975
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 68.45892407000065,
+          "target_call_ms": 64.19775006361306
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.30541786924005,
+          "target_call_ms": 60.64611696638167
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 63.76041495241225,
+          "target_call_ms": 59.44869783706963
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.675122171640396,
+          "target_call_ms": 60.06332510150969
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 67.27854604832828,
+          "target_call_ms": 63.73133114539087
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.04104286432266,
+          "target_call_ms": 62.01266194693744
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.49990707449615,
+          "target_call_ms": 58.173154946416616
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.13377886079252,
+          "target_call_ms": 56.87602679245174
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.51414913497865,
+          "target_call_ms": 55.50144100561738
+        }
+      ],
+      "rtts_ms": [
+        57.248861994594336
+      ],
+      "ttft_ms": 56.229734094813466,
+      "decode_tok_s": 24.06754689527822,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.511203810572624,
+          "target_call_ms": 58.914321940392256
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.11445208080113,
+          "target_call_ms": 58.828196953982115
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.91015497036278,
+          "target_call_ms": 55.35752302967012
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.55168895423412,
+          "target_call_ms": 53.58010297641158
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.0543959941715,
+          "target_call_ms": 53.0078939627856
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 54.35123015195131,
+          "target_call_ms": 53.33739495836198
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 58.58090496622026,
+          "target_call_ms": 57.57052800618112
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.108903001993895,
+          "target_call_ms": 56.61619198508561
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 66.08762801624835,
+          "target_call_ms": 64.33724914677441
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 63.392455922439694,
+          "target_call_ms": 60.7982010114938
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 64.17991500347853,
+          "target_call_ms": 61.43420189619064
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 65.14354213140905,
+          "target_call_ms": 63.13228816725314
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.815537909045815,
+          "target_call_ms": 60.72561698965728
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 69.86026000231504,
+          "target_call_ms": 65.57166809216142
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 65.90733607299626,
+          "target_call_ms": 62.544704182073474
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.88966483063996,
+          "target_call_ms": 61.510743806138635
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.65485910139978,
+          "target_call_ms": 55.46806496568024
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.3044850025326,
+          "target_call_ms": 56.36494210921228
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.871398024261,
+          "target_call_ms": 53.8336040917784
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 56.685942923650146,
+          "target_call_ms": 55.59281585738063
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.64211600460112,
+          "target_call_ms": 59.60453092120588
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.236614033579826,
+          "target_call_ms": 58.386279037222266
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.06115206703544,
+          "target_call_ms": 56.07481603510678
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.20114994235337,
+          "target_call_ms": 55.381397949531674
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.28728708811104,
+          "target_call_ms": 61.366035137325525
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.03940890170634,
+          "target_call_ms": 61.02824304252863
+        }
+      ],
+      "rtts_ms": [
+        52.51497705467045
+      ],
+      "ttft_ms": 58.96007199771702,
+      "decode_tok_s": 24.91306479189196,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 69.01250686496496,
+          "target_call_ms": 63.05432878434658
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 63.31562204286456,
+          "target_call_ms": 58.77823801711202
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.50594809837639,
+          "target_call_ms": 58.08323691599071
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.554952058941126,
+          "target_call_ms": 59.89103205502033
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.61295289732516,
+          "target_call_ms": 61.22986692935228
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 55.8573161251843,
+          "target_call_ms": 54.72152214497328
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 63.701955834403634,
+          "target_call_ms": 61.36390985921025
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 64.26170701161027,
+          "target_call_ms": 61.93499406799674
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.82710907422006,
+          "target_call_ms": 55.29794003814459
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 60.948366997763515,
+          "target_call_ms": 59.707907028496265
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 61.24578393064439,
+          "target_call_ms": 59.175279922783375
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 59.49761508964002,
+          "target_call_ms": 57.596527971327305
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 60.57107402011752,
+          "target_call_ms": 59.197613038122654
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.08861789107323,
+          "target_call_ms": 59.475113870576024
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 55.4786070715636,
+          "target_call_ms": 54.69831405207515
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.93160500191152,
+          "target_call_ms": 54.091437021270394
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.938862988725305,
+          "target_call_ms": 58.02377802319825
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.69469987414777,
+          "target_call_ms": 59.572446858510375
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.71906906738877,
+          "target_call_ms": 55.74223189614713
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 52.76797711849213,
+          "target_call_ms": 52.16851714067161
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 55.288271978497505,
+          "target_call_ms": 54.67681307345629
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.731485925614834,
+          "target_call_ms": 56.958734057843685
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.05015510506928,
+          "target_call_ms": 58.372195111587644
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.54807298257947,
+          "target_call_ms": 58.49602911621332
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.055576825514436,
+          "target_call_ms": 60.841949889436364
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.63873418234289,
+          "target_call_ms": 55.31664798036218
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.38944483548403,
+          "target_call_ms": 58.378444984555244
+        }
+      ],
+      "rtts_ms": [
+        55.7775660417974
+      ],
+      "ttft_ms": 56.9738601334393,
+      "decode_tok_s": 24.235131619864347,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 50.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.32672915048897,
+          "target_call_ms": 54.30977116338909
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.18273390084505,
+          "target_call_ms": 57.17210890725255
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.507980985566974,
+          "target_call_ms": 55.496272863820195
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.238482939079404,
+          "target_call_ms": 56.227023946121335
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.73756909184158,
+          "target_call_ms": 57.727735955268145
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.480689043179154,
+          "target_call_ms": 55.47027196735144
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.619529008865356,
+          "target_call_ms": 58.60865395516157
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.83556804433465,
+          "target_call_ms": 56.82106805033982
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.6459018047899,
+          "target_call_ms": 57.63490195386112
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.98594600148499,
+          "target_call_ms": 58.97486279718578
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.277520161122084,
+          "target_call_ms": 54.26706210710108
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.928315967321396,
+          "target_call_ms": 55.917690973728895
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.240145022049546,
+          "target_call_ms": 54.229520028457046
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 62.109910883009434,
+          "target_call_ms": 62.098494032397866
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.73761007003486,
+          "target_call_ms": 57.72648495621979
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.26753403805196,
+          "target_call_ms": 61.257159104570746
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.1533160507679,
+          "target_call_ms": 56.10923212952912
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.22044291906059,
+          "target_call_ms": 57.20977601595223
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.47760792635381,
+          "target_call_ms": 56.46598292514682
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 59.3794051092118,
+          "target_call_ms": 59.369154972955585
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 53.65960183553398,
+          "target_call_ms": 53.64051880314946
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.20981815829873,
+          "target_call_ms": 57.19919316470623
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 56.50006583891809,
+          "target_call_ms": 56.488357950001955
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 54.9074390437454,
+          "target_call_ms": 54.89777191542089
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.31723613664508,
+          "target_call_ms": 58.307403000071645
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 60.671115992590785,
+          "target_call_ms": 60.658116126433015
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.45911195501685,
+          "target_call_ms": 58.45006997697055
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.56385996937752,
+          "target_call_ms": 57.5538189150393
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.8045650832355,
+          "target_call_ms": 55.7941070292145
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.311647010967135,
+          "target_call_ms": 55.29877217486501
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 55.447063874453306,
+          "target_call_ms": 55.31577207148075
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.04823595099151,
+          "target_call_ms": 58.03844379261136
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.58753507770598,
+          "target_call_ms": 61.577535001561046
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.03057391010225,
+          "target_call_ms": 61.019907938316464
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 61.68307620100677,
+          "target_call_ms": 61.66945002041757
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 51.24997301027179,
+          "target_call_ms": 51.24576413072646
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 51.853806944563985,
+          "target_call_ms": 51.8487230874598
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 58.48544486798346,
+          "target_call_ms": 58.47915285266936
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 57.00123403221369,
+          "target_call_ms": 56.99244188144803
+        }
+      ],
+      "rtts_ms": [
+        56.47198297083378
+      ],
+      "ttft_ms": 53.87851991690695,
+      "decode_tok_s": 17.503354359572583,
+      "committed_per_call": 1.0
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.86168885044754,
+          "target_call_ms": 208.84239696897566
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.02310116030276,
+          "target_call_ms": 207.01089315116405
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.5224378388375,
+          "target_call_ms": 208.51014577783644
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.67219001613557,
+          "target_call_ms": 209.66056501492858
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.31560413353145,
+          "target_call_ms": 208.3042289596051
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.66168397292495,
+          "target_call_ms": 206.64885104633868
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.73301902227104,
+          "target_call_ms": 207.71993603557348
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.69176997803152,
+          "target_call_ms": 208.68597901426256
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.5682329274714,
+          "target_call_ms": 210.5548158288002
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.2663980331272,
+          "target_call_ms": 210.25527291931212
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.96755691803992,
+          "target_call_ms": 205.95468184910715
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.2956440281123,
+          "target_call_ms": 208.28464394435287
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.7597720567137,
+          "target_call_ms": 209.74889700300992
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.23114006593823,
+          "target_call_ms": 206.21572295203805
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.620639026165,
+          "target_call_ms": 205.61138913035393
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.30405181832612,
+          "target_call_ms": 204.29305196739733
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.8629731182009,
+          "target_call_ms": 205.85201401263475
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.24559409730136,
+          "target_call_ms": 204.2405530810356
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 202.5470898952335,
+          "target_call_ms": 202.54233991727233
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.91555402986705,
+          "target_call_ms": 204.9062200821936
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 202.44117290712893,
+          "target_call_ms": 202.43071485310793
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.3890970312059,
+          "target_call_ms": 206.38501388020813
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.97789010591805,
+          "target_call_ms": 206.9707231130451
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.45151496864855,
+          "target_call_ms": 206.43726410344243
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.55060103349388,
+          "target_call_ms": 208.54026800952852
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 203.09579791501164,
+          "target_call_ms": 203.08521506376565
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.3899321258068,
+          "target_call_ms": 207.37880701199174
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.69280395284295,
+          "target_call_ms": 205.68267907947302
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.17443286068738,
+          "target_call_ms": 208.16405792720616
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.1987261082977,
+          "target_call_ms": 209.14818393066525
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.70676706545055,
+          "target_call_ms": 208.69660004973412
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.70984280109406,
+          "target_call_ms": 204.7025088686496
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.77725914679468,
+          "target_call_ms": 204.76821693591774
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.6854700203985,
+          "target_call_ms": 205.67463617771864
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.12425696849823,
+          "target_call_ms": 204.11309110932052
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.04917397536337,
+          "target_call_ms": 204.03875689953566
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.5677279178053,
+          "target_call_ms": 210.56318585760891
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.72205213829875,
+          "target_call_ms": 205.71184298023582
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.91205491311848,
+          "target_call_ms": 206.90188789740205
+        }
+      ],
+      "rtts_ms": [
+        202.9389280360192
+      ],
+      "ttft_ms": 213.2953640539199,
+      "decode_tok_s": 4.836499820079595,
+      "committed_per_call": 1.0
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.26901402324438,
+          "target_call_ms": 205.6943839415908
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.13972917757928,
+          "target_call_ms": 210.3897670749575
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.28827093727887,
+          "target_call_ms": 210.6367670930922
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.65338495746255,
+          "target_call_ms": 205.37438290193677
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.64259910397232,
+          "target_call_ms": 208.8132230564952
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 209.7281818278134,
+          "target_call_ms": 208.316387841478
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 208.9884311426431,
+          "target_call_ms": 207.43926102295518
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.9608068820089,
+          "target_call_ms": 208.09980388730764
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.72117998078465,
+          "target_call_ms": 207.24109397269785
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 211.83514315634966,
+          "target_call_ms": 210.17480711452663
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 208.99784681387246,
+          "target_call_ms": 207.14559289626777
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 215.43931704945862,
+          "target_call_ms": 213.39710499159992
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 205.84984100423753,
+          "target_call_ms": 204.67488002032042
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.21914102695882,
+          "target_call_ms": 209.79630504734814
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 210.49672411754727,
+          "target_call_ms": 209.39234597608447
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.9611799456179,
+          "target_call_ms": 207.32371811755002
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.32493501156569,
+          "target_call_ms": 210.47651511617005
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.42271903529763,
+          "target_call_ms": 206.57496596686542
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.2503018900752,
+          "target_call_ms": 206.7649238742888
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.45273095741868,
+          "target_call_ms": 213.74639589339495
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 211.40530798584223,
+          "target_call_ms": 209.55472090281546
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.00587702170014,
+          "target_call_ms": 202.90925004519522
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.9680040217936,
+          "target_call_ms": 204.3322529643774
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.1042559798807,
+          "target_call_ms": 205.05133690312505
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.53046707250178,
+          "target_call_ms": 206.1040890403092
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.2158810440451,
+          "target_call_ms": 205.24921314790845
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.96380387805402,
+          "target_call_ms": 209.95647087693214
+        }
+      ],
+      "rtts_ms": [
+        205.661634914577
+      ],
+      "ttft_ms": 221.46166278980672,
+      "decode_tok_s": 6.899192968174382,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.2106329035014,
+          "target_call_ms": 206.2382958829403
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.4554732106626,
+          "target_call_ms": 208.92851008102298
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.2118428554386,
+          "target_call_ms": 207.1407560724765
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.19409410655499,
+          "target_call_ms": 207.8802571631968
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.236841019243,
+          "target_call_ms": 206.31367107853293
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 209.31742596440017,
+          "target_call_ms": 207.1167139802128
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 213.9079759363085,
+          "target_call_ms": 211.85155492275953
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.11650310456753,
+          "target_call_ms": 204.22766613774002
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.9165899194777,
+          "target_call_ms": 206.9824628997594
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 210.7758449856192,
+          "target_call_ms": 208.32038205116987
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 212.9888900090009,
+          "target_call_ms": 210.4908861219883
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 210.9994280617684,
+          "target_call_ms": 208.73692398890853
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.61483502388,
+          "target_call_ms": 203.59316398389637
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 218.0996488314122,
+          "target_call_ms": 217.150772921741
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.46459216065705,
+          "target_call_ms": 206.53929514810443
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.60204799100757,
+          "target_call_ms": 207.24662905558944
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.46233686804771,
+          "target_call_ms": 204.92149889469147
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.99151198379695,
+          "target_call_ms": 210.2663000114262
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.1713901180774,
+          "target_call_ms": 209.07721505500376
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 207.18433684669435,
+          "target_call_ms": 205.8692928403616
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.9097600914538,
+          "target_call_ms": 208.76608998514712
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.18797005712986,
+          "target_call_ms": 209.58913210779428
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.04729592055082,
+          "target_call_ms": 205.88304195553064
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.8892929237336,
+          "target_call_ms": 205.4754989221692
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.88809107802808,
+          "target_call_ms": 208.697629859671
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.8447499293834,
+          "target_call_ms": 205.83299989812076
+        }
+      ],
+      "rtts_ms": [
+        206.71863108873367
+      ],
+      "ttft_ms": 206.90300595015287,
+      "decode_tok_s": 7.149811313988388,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 0,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 217.3095610924065,
+          "target_call_ms": 212.52088621258736
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.16180487722158,
+          "target_call_ms": 210.57929890230298
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 218.49631308577955,
+          "target_call_ms": 214.28934717550874
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 217.29406085796654,
+          "target_call_ms": 213.68580381385982
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.34367398917675,
+          "target_call_ms": 205.3392049856484
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 207.18954200856388,
+          "target_call_ms": 205.3629548754543
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 209.81833897531033,
+          "target_call_ms": 207.3024169076234
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 215.87059902958572,
+          "target_call_ms": 213.17796898074448
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 216.53639106079936,
+          "target_call_ms": 211.465799016878
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 215.4669319279492,
+          "target_call_ms": 211.07125701382756
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 212.98455097712576,
+          "target_call_ms": 208.75145983882248
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 220.43523215688765,
+          "target_call_ms": 216.11901512369514
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 213.766427943483,
+          "target_call_ms": 209.85004608519375
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 220.42648098431528,
+          "target_call_ms": 216.6198908817023
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 219.68531305901706,
+          "target_call_ms": 215.1805970352143
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 216.71097492799163,
+          "target_call_ms": 212.24146685563028
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 218.39160192757845,
+          "target_call_ms": 213.44096795655787
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.6535951178521,
+          "target_call_ms": 210.52854601293802
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 215.39597096852958,
+          "target_call_ms": 210.44417098164558
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.25067211687565,
+          "target_call_ms": 208.68291705846786
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.47096997871995,
+          "target_call_ms": 211.3190060481429
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.6366610340774,
+          "target_call_ms": 203.78461619839072
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.22075789794326,
+          "target_call_ms": 212.46921503916383
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.41179697588086,
+          "target_call_ms": 210.85262903943658
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.98870602063835,
+          "target_call_ms": 206.9785390049219
+        }
+      ],
+      "rtts_ms": [
+        206.0478739440441
+      ],
+      "ttft_ms": 209.9970900453627,
+      "decode_tok_s": 7.277589952740352,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 8,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 218.25130796059966,
+          "target_call_ms": 213.30896602012217
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.02325604483485,
+          "target_call_ms": 208.3187480457127
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.40921793691814,
+          "target_call_ms": 210.16525197774172
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.65300908312201,
+          "target_call_ms": 210.03100113011897
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 215.46671795658767,
+          "target_call_ms": 211.0069189220667
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 216.7000959161669,
+          "target_call_ms": 212.94075599871576
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 214.28534109145403,
+          "target_call_ms": 209.6807500347495
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.86230101436377,
+          "target_call_ms": 207.88424694910645
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.120796950534,
+          "target_call_ms": 209.2357489746064
+        },
+        {
+          "proposed": 8,
+          "accepted": 7,
+          "committed": 8,
+          "gap_ms": 211.6382101085037,
+          "target_call_ms": 207.92832900770009
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 213.62000587396324,
+          "target_call_ms": 209.83283198438585
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 217.08717895671725,
+          "target_call_ms": 212.18812791630626
+        },
+        {
+          "proposed": 8,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 214.39929911866784,
+          "target_call_ms": 210.1777910720557
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.7592540346086,
+          "target_call_ms": 208.63287104293704
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.6810439620167,
+          "target_call_ms": 209.9704989232123
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 226.27965197898448,
+          "target_call_ms": 220.36510007455945
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 218.64151512272656,
+          "target_call_ms": 214.19854811392725
+        },
+        {
+          "proposed": 8,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 219.8868067935109,
+          "target_call_ms": 214.13179696537554
+        },
+        {
+          "proposed": 8,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 216.9305521529168,
+          "target_call_ms": 211.05558308772743
+        },
+        {
+          "proposed": 5,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.031714014709,
+          "target_call_ms": 210.85691615007818
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.43437596037984,
+          "target_call_ms": 209.13245505653322
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.29899804852903,
+          "target_call_ms": 207.93203613720834
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.21866495721042,
+          "target_call_ms": 209.33616301044822
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.40561902150512,
+          "target_call_ms": 207.95699302107096
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.32874486222863,
+          "target_call_ms": 208.31574499607086
+        }
+      ],
+      "rtts_ms": [
+        203.6294478457421
+      ],
+      "ttft_ms": 204.6382410917431,
+      "decode_tok_s": 7.275557883406641,
+      "committed_per_call": 1.56
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 4,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.91108499281108,
+          "target_call_ms": 210.05149697884917
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 215.071378974244,
+          "target_call_ms": 212.36837492324412
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.4987960346043,
+          "target_call_ms": 211.69333206489682
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.76824904978275,
+          "target_call_ms": 209.11845308728516
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.9063618760556,
+          "target_call_ms": 203.5078180488199
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 209.22761806286871,
+          "target_call_ms": 208.27036700211465
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 210.95920586958528,
+          "target_call_ms": 209.7074119374156
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.46899405680597,
+          "target_call_ms": 207.006115000695
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.80287103541195,
+          "target_call_ms": 208.6023259907961
+        },
+        {
+          "proposed": 4,
+          "accepted": 4,
+          "committed": 5,
+          "gap_ms": 213.24395900592208,
+          "target_call_ms": 210.97603789530694
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 211.91179007291794,
+          "target_call_ms": 209.77432816289365
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 212.91808295063674,
+          "target_call_ms": 209.84566095285118
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.04903393238783,
+          "target_call_ms": 206.68248902074993
+        },
+        {
+          "proposed": 4,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 214.8084610234946,
+          "target_call_ms": 211.61982999183238
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.67637198232114,
+          "target_call_ms": 210.32770304009318
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.24769502319396,
+          "target_call_ms": 205.25627699680626
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.87761500105262,
+          "target_call_ms": 206.5174870658666
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.60262599773705,
+          "target_call_ms": 209.21653392724693
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.95549993030727,
+          "target_call_ms": 210.43320302851498
+        },
+        {
+          "proposed": 4,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 209.5888671465218,
+          "target_call_ms": 207.87882199510932
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.05528895370662,
+          "target_call_ms": 209.37440893612802
+        },
+        {
+          "proposed": 4,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.1863698810339,
+          "target_call_ms": 208.8294078130275
+        },
+        {
+          "proposed": 3,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 219.90780206397176,
+          "target_call_ms": 215.27287806384265
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.1733220256865,
+          "target_call_ms": 205.72544308379292
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.97044893354177,
+          "target_call_ms": 206.87573682516813
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.72761409170926,
+          "target_call_ms": 207.71244703792036
+        }
+      ],
+      "rtts_ms": [
+        205.04511194303632
+      ],
+      "ttft_ms": 206.26494800671935,
+      "decode_tok_s": 7.100571796925763,
+      "committed_per_call": 1.5
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 2,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.30669400654733,
+          "target_call_ms": 203.80827086046338
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.1226131413132,
+          "target_call_ms": 206.88848616555333
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.64349482953548,
+          "target_call_ms": 210.9859089832753
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.33132206462324,
+          "target_call_ms": 206.99981902725995
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.63699200749397,
+          "target_call_ms": 209.1379479970783
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 206.11831592395902,
+          "target_call_ms": 205.08077298291028
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 206.4263590145856,
+          "target_call_ms": 203.68572883307934
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.82632297091186,
+          "target_call_ms": 209.26111284643412
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.91694903932512,
+          "target_call_ms": 209.13661387749016
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 210.59774118475616,
+          "target_call_ms": 209.17973900213838
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 208.5451118182391,
+          "target_call_ms": 206.5830258652568
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 219.9075899552554,
+          "target_call_ms": 214.15595477446914
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 211.58445021137595,
+          "target_call_ms": 209.35990498401225
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.35020491480827,
+          "target_call_ms": 212.88978611119092
+        },
+        {
+          "proposed": 2,
+          "accepted": 1,
+          "committed": 2,
+          "gap_ms": 209.7136969678104,
+          "target_call_ms": 208.07961001992226
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.3521480411291,
+          "target_call_ms": 204.72918800078332
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.33940198644996,
+          "target_call_ms": 206.6673580557108
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.45849498175085,
+          "target_call_ms": 210.11828095652163
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.34728395938873,
+          "target_call_ms": 210.8591569121927
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.2649889420718,
+          "target_call_ms": 208.0900678411126
+        },
+        {
+          "proposed": 2,
+          "accepted": 2,
+          "committed": 3,
+          "gap_ms": 204.01493599638343,
+          "target_call_ms": 203.44364386983216
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.59149615839124,
+          "target_call_ms": 212.70761801861227
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.04186603426933,
+          "target_call_ms": 209.64065403677523
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.7321140356362,
+          "target_call_ms": 209.61394510231912
+        },
+        {
+          "proposed": 2,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.95607290044427,
+          "target_call_ms": 209.10331909544766
+        },
+        {
+          "proposed": 1,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.20435702241957,
+          "target_call_ms": 206.258564023301
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.65240001492202,
+          "target_call_ms": 207.64390006661415
+        }
+      ],
+      "rtts_ms": [
+        202.3771449457854
+      ],
+      "ttft_ms": 210.9842849895358,
+      "decode_tok_s": 6.877114095477793,
+      "committed_per_call": 1.4444444444444444
+    },
+    {
+      "target_rtt_ms": 200.0,
+      "route": [
+        "p0",
+        "p1"
+      ],
+      "k": 0,
+      "rep": 1,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352
+      ],
+      "blocks": [
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 202.70868204534054,
+          "target_call_ms": 202.69013987854123
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.49269209429622,
+          "target_call_ms": 208.48219213075936
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.82481194287539,
+          "target_call_ms": 205.8086460456252
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.18126897513866,
+          "target_call_ms": 205.1690190564841
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.63389789499342,
+          "target_call_ms": 207.62168988585472
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.5594761148095,
+          "target_call_ms": 204.5463090762496
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.86765290237963,
+          "target_call_ms": 210.85806982591748
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.29840808175504,
+          "target_call_ms": 213.28582405112684
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.72698305174708,
+          "target_call_ms": 208.7141079828143
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.31306690908968,
+          "target_call_ms": 209.30039999075234
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 202.690513106063,
+          "target_call_ms": 202.67647202126682
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.7156479936093,
+          "target_call_ms": 207.71060604602098
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 203.19488900713623,
+          "target_call_ms": 203.18251405842602
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 203.6223488394171,
+          "target_call_ms": 203.614056808874
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.34873213991523,
+          "target_call_ms": 209.33448197320104
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 203.97622394375503,
+          "target_call_ms": 203.9658490102738
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 203.55168101377785,
+          "target_call_ms": 203.54147301986814
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.61927506141365,
+          "target_call_ms": 209.608691977337
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.08244203403592,
+          "target_call_ms": 210.0738591980189
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 213.2343219127506,
+          "target_call_ms": 213.21282209828496
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.575647091493,
+          "target_call_ms": 208.5498971864581
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.09273182041943,
+          "target_call_ms": 209.07818991690874
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 206.29856013692915,
+          "target_call_ms": 206.28460217267275
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 207.30364485643804,
+          "target_call_ms": 207.2976038325578
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 210.99452604539692,
+          "target_call_ms": 210.97085904330015
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.7876049336046,
+          "target_call_ms": 208.74906401149929
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.790980046615,
+          "target_call_ms": 208.7763969320804
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 211.787526961416,
+          "target_call_ms": 211.7741098627448
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.6087669916451,
+          "target_call_ms": 205.59743279591203
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.12385499104857,
+          "target_call_ms": 209.11235478706658
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.30081216990948,
+          "target_call_ms": 208.2882709801197
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.2298880405724,
+          "target_call_ms": 204.13005515001714
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 212.92898687534034,
+          "target_call_ms": 212.91619492694736
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.497980074957,
+          "target_call_ms": 209.4858130440116
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 205.47680696472526,
+          "target_call_ms": 205.47076500952244
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 208.18760292604566,
+          "target_call_ms": 208.18360289558768
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 214.0419881325215,
+          "target_call_ms": 214.0317801386118
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 209.66972992755473,
+          "target_call_ms": 209.65773006901145
+        },
+        {
+          "proposed": 0,
+          "accepted": 0,
+          "committed": 1,
+          "gap_ms": 204.04876209795475,
+          "target_call_ms": 204.03876202180982
+        }
+      ],
+      "rtts_ms": [
+        201.69284800067544
+      ],
+      "ttft_ms": 212.30611484497786,
+      "decode_tok_s": 4.811019801529321,
+      "committed_per_call": 1.0
+    }
+  ]
+}
