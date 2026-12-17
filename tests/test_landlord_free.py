@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 from swarm_inference.auth import ROLE_CLIENT, ROLE_GATEWAY, NetworkAuthority  # noqa: E402
 from swarm_inference.client import InferenceClient  # noqa: E402
 from swarm_inference.journal import (  # noqa: E402
+    JournalCorruptError,
     ReplicatedEpochJournal,
     StaleEpochError,
 )
@@ -327,6 +328,113 @@ class LandlordFreeTests(unittest.TestCase):
         self.assertEqual(len(resumed.tokens), 12)
         self.assertTrue(resumed.verify_contiguous())
         self.assertEqual(resumed.text(), _reference(max_tokens=12, tool_at=None))
+
+    def test_lagging_voter_does_not_wedge_new_owner(self) -> None:
+        """A voter that missed a fence and returns at an older epoch must not wedge the new owner."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "lagging-voter-session"
+        journal.create_session(
+            sid, "gwA", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+
+        # V0 misses the fence to epoch 2, then comes back still at epoch 1.
+        self.cluster.kill_voter(0)
+        _, new_epoch, tokens, _ = journal.acquire_or_fence(sid, "gwB")
+        self.assertEqual(new_epoch, 2)
+        self.assertEqual([t["token_text"] for t in tokens], ["a"])
+
+        self.cluster.restart_voter(0)
+        # V0 returns 409 lagging_epoch (current_epoch=1 < 2); quorum V1+V2 must still succeed.
+        self.assertEqual(journal.commit_token(sid, 2, 1, 11, "b"), 2)
+        self.assertEqual(journal.set_status(sid, 2, "running"), 2)
+        # A genuine stale epoch-1 writer is still fenced by V1+V2.
+        with self.assertRaises(StaleEpochError) as ctx:
+            journal.commit_token(sid, 1, 2, 99, "stale")
+        self.assertEqual(ctx.exception.current_epoch, 2)
+
+        # Next fence catches V0 up to epoch 3 and repairs its missing token.
+        _, ep3, tokens3, _ = journal.acquire_or_fence(sid, "gwC")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in tokens3], ["a", "b"])
+        self.assertEqual(journal.commit_token(sid, 3, 2, 12, "c"), 3)
+
+    def test_unacked_minority_suffix_truncated_on_reconcile(self) -> None:
+        """An unacknowledged lower-epoch minority suffix on one voter is truncated cleanly."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "minority-suffix-session"
+        journal.create_session(
+            sid, "gwA", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+
+        # Simulate crashed epoch-1 owner leaving a longer unacked suffix (pos 1 and 2) on V0 only.
+        for pos, tid, txt in [(1, 91, "X"), (2, 92, "Y")]:
+            st, _ = request_json(
+                self.cluster.voter_eps[0], "POST", "/sessions/commit",
+                {"session_id": sid, "epoch": 1, "pos": pos, "token_id": tid, "token_text": txt},
+                token=gw_token,
+            )
+            self.assertEqual(st, 200)
+
+        # V0 crashes; gwB fences V1+V2 to epoch 2 and commits pos 1 = "b".
+        self.cluster.kill_voter(0)
+        _, ep2, tokens2, _ = journal.acquire_or_fence(sid, "gwB")
+        self.assertEqual(ep2, 2)
+        self.assertEqual([t["token_text"] for t in tokens2], ["a"])
+        self.assertEqual(journal.commit_token(sid, 2, 1, 11, "b"), 2)
+
+        # V0 returns carrying longer lower-epoch orphan [a, X, Y].
+        self.cluster.restart_voter(0)
+        state = journal.get_session(sid)
+        self.assertEqual([t["token_text"] for t in state["tokens"]], ["a", "b"])
+
+        # Fencing to epoch 3 reconciles by (last_epoch, len), truncates V0's [X, Y], and repairs V0.
+        _, ep3, tokens3, _ = journal.acquire_or_fence(sid, "gwC")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in tokens3], ["a", "b"])
+        # All 3 voters (including repaired V0) now accept pos 2 cleanly.
+        self.assertEqual(journal.commit_token(sid, 3, 2, 12, "c"), 3)
+        st, v0_state = request_json(self.cluster.voter_eps[0], "GET", f"/sessions/{sid}", token=gw_token)
+        self.assertEqual(st, 200)
+        self.assertEqual([t["token_text"] for t in v0_state["tokens"]], ["a", "b", "c"])
+
+    def test_same_epoch_conflict_raises_before_bumping_epochs(self) -> None:
+        """Genuine same-epoch divergence still fails stop without advancing voter epochs."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "corrupt-same-epoch"
+        journal.create_session(
+            sid, "gwA", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid, "epoch": 1, "pos": 0, "token_id": 1, "token_text": "A"},
+            token=gw_token,
+        )
+        request_json(
+            self.cluster.voter_eps[1], "POST", "/sessions/commit",
+            {"session_id": sid, "epoch": 1, "pos": 0, "token_id": 2, "token_text": "B"},
+            token=gw_token,
+        )
+        with self.assertRaises(JournalCorruptError):
+            journal.acquire_or_fence(sid, "gwB")
+        # Voter epochs must remain at 1 because corruption was detected before fencing.
+        for ep in self.cluster.voter_eps:
+            st, snap = request_json(ep, "GET", f"/sessions/{sid}", token=gw_token)
+            self.assertEqual(st, 200)
+            self.assertEqual(snap["session"]["epoch"], 1)
 
 
 if __name__ == "__main__":

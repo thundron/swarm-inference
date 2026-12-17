@@ -226,6 +226,8 @@ class JournalVoterServer:
                 payload = self._fence(body)
             elif req.method == "POST" and req.path == "/sessions/commit":
                 payload = self._commit(body)
+            elif req.method == "POST" and req.path == "/sessions/truncate":
+                payload = self._truncate(body)
             elif req.method == "POST" and req.path == "/sessions/status":
                 payload = self._status(body)
             elif req.method == "GET" and req.path.startswith("/sessions/"):
@@ -397,6 +399,13 @@ class JournalVoterServer:
     def _commit(self, body: dict[str, Any]) -> dict[str, Any]:
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
+        entry_epoch = (
+            _int_field(body, "entry_epoch", minimum=1)
+            if "entry_epoch" in body and body["entry_epoch"] is not None
+            else epoch
+        )
+        if entry_epoch > epoch:
+            raise ValueError("entry_epoch must be <= epoch")
         pos = _int_field(body, "pos")
         token_id = _int_field(body, "token_id")
         token_text = _text_field(body, "token_text", allow_empty=True)
@@ -407,8 +416,10 @@ class JournalVoterServer:
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
             current = row[0]
-            if epoch != current:
+            if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            if epoch > current:
+                raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
             existing = conn.execute(
                 "SELECT token_id, token_text FROM tokens WHERE session_id = ? AND pos = ?",
                 (session_id, pos),
@@ -426,13 +437,38 @@ class JournalVoterServer:
             conn.execute(
                 "INSERT INTO tokens (session_id, pos, token_id, token_text, epoch) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (session_id, pos, token_id, token_text, current),
+                (session_id, pos, token_id, token_text, entry_epoch),
             )
             conn.execute(
                 "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
                 (time.time(), session_id),
             )
         return {"ok": True, "pos": pos, "epoch": current, "duplicate": False}
+
+    def _truncate(self, body: dict[str, Any]) -> dict[str, Any]:
+        session_id = _text_field(body, "session_id")
+        epoch = _int_field(body, "epoch", minimum=1)
+        keep_len = _int_field(body, "keep_len", minimum=0)
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise _Reject(404, {"error": "not_found"})
+            current = row[0]
+            if epoch < current:
+                raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            if epoch > current:
+                raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            conn.execute(
+                "DELETE FROM tokens WHERE session_id = ? AND pos >= ?",
+                (session_id, keep_len),
+            )
+            conn.execute(
+                "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
+                (time.time(), session_id),
+            )
+        return {"ok": True, "keep_len": keep_len, "epoch": current}
 
     def _status(self, body: dict[str, Any]) -> dict[str, Any]:
         session_id = _text_field(body, "session_id")
@@ -450,8 +486,10 @@ class JournalVoterServer:
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
             current = row[0]
-            if epoch != current:
+            if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            if epoch > current:
+                raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
             if snapshot_meta is None:
                 conn.execute(
                     "UPDATE sessions SET status = ?, updated_at = ? WHERE session_id = ?",
@@ -480,14 +518,31 @@ class JournalVoterServer:
             }
 
 
+def _log_rank(toks: list[dict[str, Any]]) -> tuple[int, int]:
+    """Raft-style up-to-date rank: (last_entry_epoch, length)."""
+    return (int(toks[-1]["epoch"]), len(toks)) if toks else (0, 0)
+
+
+def _matching_prefix_len(
+    have: list[dict[str, Any]], target: list[dict[str, Any]]
+) -> int:
+    """Return the longest matching prefix length between ``have`` and ``target``."""
+    n = min(len(have), len(target))
+    for index in range(n):
+        a, b = have[index], target[index]
+        if (a["token_id"], a["token_text"]) != (b["token_id"], b["token_text"]):
+            return index
+    return n
+
+
 def _verified_longest(
     candidates: Iterable[list[dict[str, Any]]],
 ) -> list[dict[str, Any]]:
-    """Return the longest candidate, verifying that all candidates agree on shared prefixes.
+    """Reconcile voter logs by highest ``(last_entry_epoch, length)``.
 
-    Raises:
-        JournalCorruptError: If two candidates disagree on a committed position,
-            or a candidate has holes.
+    Lower-epoch unacknowledged minority suffixes are discarded rather than
+    wedging recovery. Two entries at the same position with the *same* epoch
+    and conflicting payloads still raise ``JournalCorruptError``.
     """
     lists = [list(c) for c in candidates]
     if not lists:
@@ -496,12 +551,19 @@ def _verified_longest(
         for index, tok in enumerate(toks):
             if tok["pos"] != index:
                 raise JournalCorruptError("voter token sequence is not contiguous")
-    best = max(lists, key=len)
+            if not isinstance(tok.get("epoch"), int) or tok["epoch"] < 1:
+                raise JournalCorruptError("voter token entry missing valid epoch")
+    best = max(lists, key=_log_rank)
     for other in lists:
-        for index, tok in enumerate(other):
+        for index in range(min(len(best), len(other))):
+            tok = other[index]
             ref = best[index]
             if (tok["token_id"], tok["token_text"]) != (ref["token_id"], ref["token_text"]):
-                raise JournalCorruptError(f"voters disagree at pos {index}")
+                if tok["epoch"] == ref["epoch"]:
+                    raise JournalCorruptError(
+                        f"voters disagree at pos {index} within epoch {tok['epoch']}"
+                    )
+                break
     return best
 
 
@@ -624,10 +686,12 @@ class ReplicatedEpochJournal:
             if status == 200:
                 ok += 1
             elif status == 409 and payload.get("error") == "stale_epoch":
-                raise StaleEpochError(
-                    f"epoch {epoch} is stale for session {session_id}",
-                    current_epoch=payload.get("current_epoch"),
-                )
+                voter_epoch = payload.get("current_epoch")
+                if voter_epoch is None or voter_epoch > epoch:
+                    raise StaleEpochError(
+                        f"epoch {epoch} is stale for session {session_id}",
+                        current_epoch=voter_epoch,
+                    )
         if ok < self.quorum:
             raise QuorumUnavailableError(
                 f"commit pos {pos} acknowledged by {ok} of {len(self.endpoints)} voters"
@@ -670,6 +734,8 @@ class ReplicatedEpochJournal:
         states = self._read_states(session_id)
         if not states:
             raise SessionNotFoundError(f"session {session_id} unknown to quorum")
+        # Fail fast on genuine same-epoch corruption before bumping voter epochs.
+        _verified_longest(p["tokens"] for p in states.values())
         max_epoch = max(p["session"]["epoch"] for p in states.values())
         next_epoch = max_epoch + 1
 
@@ -708,12 +774,26 @@ class ReplicatedEpochJournal:
         committed = _verified_longest(
             p["committed_tokens"] for p in fenced.values()
         )
-        best_ep = max(fenced, key=lambda ep: len(fenced[ep]["committed_tokens"]))
+        best_ep = max(
+            fenced, key=lambda ep: _log_rank(fenced[ep]["committed_tokens"])
+        )
         session_state = dict(fenced[best_ep]["session"])
 
         for ep, payload in fenced.items():
-            have = len(payload["committed_tokens"])
-            for tok in committed[have:]:
+            have_toks = payload["committed_tokens"]
+            match_len = _matching_prefix_len(have_toks, committed)
+            if len(have_toks) > match_len:
+                self._call(
+                    ep,
+                    "POST",
+                    "/sessions/truncate",
+                    {
+                        "session_id": session_id,
+                        "epoch": next_epoch,
+                        "keep_len": match_len,
+                    },
+                )
+            for tok in committed[match_len:]:
                 self._call(
                     ep,
                     "POST",
@@ -721,6 +801,7 @@ class ReplicatedEpochJournal:
                     {
                         "session_id": session_id,
                         "epoch": next_epoch,
+                        "entry_epoch": tok["epoch"],
                         "pos": tok["pos"],
                         "token_id": tok["token_id"],
                         "token_text": tok["token_text"],
@@ -759,10 +840,12 @@ class ReplicatedEpochJournal:
             if code == 200:
                 ok += 1
             elif code == 409 and payload.get("error") == "stale_epoch":
-                raise StaleEpochError(
-                    f"epoch {epoch} is stale for session {session_id}",
-                    current_epoch=payload.get("current_epoch"),
-                )
+                voter_epoch = payload.get("current_epoch")
+                if voter_epoch is None or voter_epoch > epoch:
+                    raise StaleEpochError(
+                        f"epoch {epoch} is stale for session {session_id}",
+                        current_epoch=voter_epoch,
+                    )
         if ok < self.quorum:
             raise QuorumUnavailableError(
                 f"status acknowledged by {ok} of {len(self.endpoints)} voters"
