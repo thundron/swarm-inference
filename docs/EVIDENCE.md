@@ -333,7 +333,7 @@ Identical `Gemma 2 9B Q4_K_M` GGUF on both machines (verified matching SHA-256 `
 From the repository root, the verified numbers in this document come from:
 
 ```sh
-python3 -m unittest discover -s tests -v   # 285 offline (+1 opt-in live GGUF) stdlib + multi-process tests
+python3 -m unittest discover -s tests -v   # 286 offline (+1 opt-in live GGUF) stdlib + multi-process tests
 python3 scripts/run_acceptance.py          # 26-check live multi-process acceptance suite
 python3 -m lab.summarize                   # verified emulated and native tables and checks
 ```

@@ -28,6 +28,7 @@ from swarm_inference.auth import ROLE_CLIENT, ROLE_GATEWAY, NetworkAuthority  # 
 from swarm_inference.client import InferenceClient  # noqa: E402
 from swarm_inference.journal import (  # noqa: E402
     JournalCorruptError,
+    QuorumUnavailableError,
     ReplicatedEpochJournal,
     StaleEpochError,
 )
@@ -854,6 +855,52 @@ class LandlordFreeTests(unittest.TestCase):
             self.assertEqual(sink.effect_count(r1.session_id), 1)
         finally:
             sink.close()
+
+    def test_bug_f_wiped_empty_voter_cannot_join_fence_quorum_and_lose_acked_entry(self) -> None:
+        """A 404 (wiped/replaced) voter must NEVER count toward the fence/reconcile quorum."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "bug-f-wiped-voter"
+        journal.create_session(
+            sid, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        # Step 1: commit 'a' to all; V2 down; commit 'Y' acked by {V0, V1}.
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+        self.cluster.kill_voter(2)
+        self.assertEqual(journal.commit_token(sid, 1, 1, 11, "Y"), 2)
+
+        # Step 2: V1 loses its disk (DB wiped, restarted empty -> 404). V0 down, V2 up.
+        self.cluster.kill_voter(1)
+        for suffix in ("", "-wal", "-shm"):
+            p = self.tmp / f"voter1.db{suffix}"
+            if p.exists():
+                p.unlink()
+        self.cluster.restart_voter(1)
+        self.cluster.kill_voter(0)
+        self.cluster.restart_voter(2)
+
+        # Step 3: Takeover MUST refuse safely (only V2 holds the session; empty V1 cannot
+        # form a fence quorum with V2 and lose acknowledged 'Y').
+        with self.assertRaises(QuorumUnavailableError):
+            journal.acquire_or_fence(sid, "g2")
+        st_v1, _ = request_json(self.cluster.voter_eps[1], "GET", f"/sessions/{sid}", token=gw_token)
+        self.assertEqual(st_v1, 404)
+
+        # Step 4: Once V0 returns, existing majority {V0, V2} reconciles ['a', 'Y'] and
+        # ONLY THEN re-syncs empty V1 to epoch 2 with ['a', 'Y'].
+        self.cluster.restart_voter(0)
+        _, ep2, toks2, _ = journal.acquire_or_fence(sid, "g2")
+        self.assertEqual(ep2, 2)
+        self.assertEqual([t["token_text"] for t in toks2], ["a", "Y"])
+        st_v1_after, v1_snap = request_json(
+            self.cluster.voter_eps[1], "GET", f"/sessions/{sid}", token=gw_token
+        )
+        self.assertEqual(st_v1_after, 200)
+        self.assertEqual(v1_snap["session"]["synced_epoch"], 2)
+        self.assertEqual([t["token_text"] for t in v1_snap["tokens"]], ["a", "Y"])
 
 
 if __name__ == "__main__":

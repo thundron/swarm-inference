@@ -348,6 +348,9 @@ class JournalVoterServer:
         client_sub: str | None = None
         if raw_sub is not None:
             client_sub = _text_field(body, "client_sub")
+        bootstrap_epoch: int | None = None
+        if "bootstrap_epoch" in body and body["bootstrap_epoch"] is not None:
+            bootstrap_epoch = _int_field(body, "bootstrap_epoch", minimum=1)
         wanted = {
             "owner_id": owner_id,
             "network_id": network_id,
@@ -366,13 +369,15 @@ class JournalVoterServer:
                     return {"ok": True, "created": False, "session": existing}
                 raise _Reject(409, {"error": "session_conflict"})
             now = time.time()
+            init_epoch = bootstrap_epoch if bootstrap_epoch is not None else 1
+            init_synced = 0 if bootstrap_epoch is not None else 1
             conn.execute(
                 "INSERT INTO sessions (session_id, network_id, model_id, revision, prompt, "
                 "max_tokens, disconnect_policy, owner_id, epoch, synced_epoch, status, "
                 "status_version, snapshot_meta_json, tool_at_pos, client_sub, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'running', 0, '{}', ?, ?, ?, ?)",
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'running', 0, '{}', ?, ?, ?, ?)",
                 (session_id, network_id, model_id, revision, prompt, max_tokens,
-                 policy, owner_id, tool_at_pos, client_sub, now, now),
+                 policy, owner_id, init_epoch, init_synced, tool_at_pos, client_sub, now, now),
             )
             session = self._session_dict(conn, session_id)
         return {"ok": True, "created": True, "session": session}
@@ -881,40 +886,23 @@ class ReplicatedEpochJournal:
     ) -> tuple[dict[str, Any], int, list[dict[str, Any]], list[dict[str, Any]]]:
         """Take ownership of a session by fencing a quorum to ``max_epoch + 1``.
 
-        Bootstraps voters that missed initial creation (404), retries on
-        same-epoch fence contention, reconciles both token log and versioned
-        session status, and atomically syncs/re-stamps a quorum before returning.
+        Only voters that already hold the session in the initial read may count
+        toward the fence and reconciliation quorum (preventing an empty/wiped
+        404 voter from shrinking a quorum and losing acknowledged entries). Any
+        404 voter is bootstrapped and synced only *after* an existing majority
+        has been fenced, reconciled, and synced.
         """
         states, missing = self._read_states(session_id)
         if not states:
             raise SessionNotFoundError(f"session {session_id} unknown to quorum")
+        if len(states) < self.quorum:
+            raise QuorumUnavailableError(
+                f"only {len(states)} of {len(self.endpoints)} voters hold session {session_id}"
+            )
         # Fail fast on genuine same-epoch corruption before bumping voter epochs.
         _verified_longest(p["tokens"] for p in states.values())
 
-        # Bootstrap any reachable voter that missed initial 2-of-3 create_session
-        # so the quorum regains full f=1 fault tolerance on this takeover.
-        if missing:
-            sample = max(
-                (p["session"] for p in states.values()),
-                key=lambda s: self._session_rank(s),
-            )
-            create_body: dict[str, Any] = {
-                "session_id": session_id,
-                "owner_id": sample["owner_id"],
-                "network_id": sample["network_id"],
-                "model_id": sample["model_id"],
-                "revision": sample["revision"],
-                "prompt": sample["prompt"],
-                "max_tokens": sample["max_tokens"],
-                "disconnect_policy": sample["disconnect_policy"],
-            }
-            if sample.get("tool_at_pos") is not None:
-                create_body["tool_at_pos"] = sample["tool_at_pos"]
-            if sample.get("client_sub") is not None:
-                create_body["client_sub"] = sample["client_sub"]
-            for ep in missing:
-                self._call(ep, "POST", "/sessions/create", create_body)
-
+        existing_eps = list(states.keys())
         next_epoch = max(p["session"]["epoch"] for p in states.values()) + 1
         max_attempts = 5
         last_stale_hint: int | None = None
@@ -922,7 +910,7 @@ class ReplicatedEpochJournal:
         for _attempt in range(max_attempts):
             fenced: dict[str, dict[str, Any]] = {}
             highest_stale: int | None = None
-            for ep in self.endpoints:
+            for ep in existing_eps:
                 result = self._call(
                     ep,
                     "POST",
@@ -971,8 +959,8 @@ class ReplicatedEpochJournal:
             session_state["owner_id"] = new_owner_id
 
             # Paxos/VR re-proposal: atomically sync and re-stamp every adopted entry
-            # and reconciled session status to next_epoch across a quorum before
-            # exposing the log (prevents Raft Figure 8 replacement and status reversion).
+            # and reconciled session status to next_epoch across a quorum of existing
+            # voters before exposing the log or bootstrapping any 404 voter.
             sync_tokens = [
                 {
                     "pos": tok["pos"],
@@ -981,23 +969,19 @@ class ReplicatedEpochJournal:
                 }
                 for tok in committed
             ]
+            sync_body = {
+                "session_id": session_id,
+                "epoch": next_epoch,
+                "owner_id": new_owner_id,
+                "tokens": sync_tokens,
+                "status": session_state["status"],
+                "status_version": session_state.get("status_version", 0),
+                "snapshot_meta": session_state.get("snapshot_meta", {}),
+            }
             synced = 0
             sync_stale: int | None = None
             for ep in fenced:
-                res = self._call(
-                    ep,
-                    "POST",
-                    "/sessions/sync",
-                    {
-                        "session_id": session_id,
-                        "epoch": next_epoch,
-                        "owner_id": new_owner_id,
-                        "tokens": sync_tokens,
-                        "status": session_state["status"],
-                        "status_version": session_state.get("status_version", 0),
-                        "snapshot_meta": session_state.get("snapshot_meta", {}),
-                    },
-                )
+                res = self._call(ep, "POST", "/sessions/sync", sync_body)
                 if res is None:
                     continue
                 st, pl = res
@@ -1008,6 +992,27 @@ class ReplicatedEpochJournal:
                     if voter_epoch is None or voter_epoch > next_epoch:
                         sync_stale = max(sync_stale or 0, int(voter_epoch or next_epoch))
             if synced >= self.quorum:
+                # Re-sync any 404 voter ONLY after an existing majority is fenced and synced.
+                if missing:
+                    create_body: dict[str, Any] = {
+                        "session_id": session_id,
+                        "owner_id": new_owner_id,
+                        "network_id": session_state["network_id"],
+                        "model_id": session_state["model_id"],
+                        "revision": session_state["revision"],
+                        "prompt": session_state["prompt"],
+                        "max_tokens": session_state["max_tokens"],
+                        "disconnect_policy": session_state["disconnect_policy"],
+                        "bootstrap_epoch": next_epoch,
+                    }
+                    if session_state.get("tool_at_pos") is not None:
+                        create_body["tool_at_pos"] = session_state["tool_at_pos"]
+                    if session_state.get("client_sub") is not None:
+                        create_body["client_sub"] = session_state["client_sub"]
+                    for ep in missing:
+                        c_res = self._call(ep, "POST", "/sessions/create", create_body)
+                        if c_res is not None and c_res[0] == 200:
+                            self._call(ep, "POST", "/sessions/sync", sync_body)
                 restamped = [{**tok, "epoch": next_epoch} for tok in committed]
                 certs = [payload["closure_cert"] for payload in fenced.values()]
                 return session_state, next_epoch, restamped, certs
