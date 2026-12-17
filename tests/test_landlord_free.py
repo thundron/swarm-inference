@@ -645,6 +645,61 @@ class LandlordFreeTests(unittest.TestCase):
         self.assertEqual(ep3b, 3)
         self.assertEqual([t["token_text"] for t in toks3b], ["a", "Y", "Z"])
 
+    def test_bug_e_duplicate_sync_does_not_rollback_acked_tokens(self) -> None:
+        """A duplicated or delayed /sessions/sync must not roll back post-sync commits."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "bug-e-duplicate-sync"
+        journal.create_session(
+            sid, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+
+        # Step 1: g2 takes over at epoch 2 and syncs all 3 voters to ["a"].
+        _, ep2, toks2, _ = journal.acquire_or_fence(sid, "g2")
+        self.assertEqual(ep2, 2)
+        self.assertEqual([t["token_text"] for t in toks2], ["a"])
+
+        # Step 2: V2 goes down; g2 commits Y (pos 1), acked by V0 and V1.
+        self.cluster.kill_voter(2)
+        self.assertEqual(journal.commit_token(sid, 2, 1, 11, "Y"), 2)
+
+        # Step 3: A delayed/duplicated copy of g2's original epoch-2 sync reaches V0.
+        # It must succeed idempotently WITHOUT wiping Y from V0.
+        st, dup = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/sync",
+            {
+                "session_id": sid, "epoch": 2, "owner_id": "g2",
+                "tokens": [{"pos": 0, "token_id": 10, "token_text": "a"}],
+            },
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(dup.get("idempotent"))
+        self.assertEqual(dup.get("count"), 2)
+
+        # A conflicting same-epoch sync payload must be rejected with 409 already_synced.
+        st_bad, bad = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/sync",
+            {
+                "session_id": sid, "epoch": 2, "owner_id": "g2",
+                "tokens": [{"pos": 0, "token_id": 99, "token_text": "Z"}],
+            },
+            token=gw_token,
+        )
+        self.assertEqual(st_bad, 409)
+        self.assertEqual(bad.get("error"), "already_synced")
+
+        # Step 4: V1 goes down, V2 comes back; g3 fences {V0, V2} and MUST keep Y.
+        self.cluster.kill_voter(1)
+        self.cluster.restart_voter(2)
+        _, ep3, toks3, _ = journal.acquire_or_fence(sid, "g3")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in toks3], ["a", "Y"])
+
 
 if __name__ == "__main__":
     unittest.main()

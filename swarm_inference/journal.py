@@ -505,7 +505,13 @@ class JournalVoterServer:
         return {"ok": True, "keep_len": keep_len, "epoch": current}
 
     def _sync(self, body: dict[str, Any]) -> dict[str, Any]:
-        """Atomically replace a voter's token log, re-stamp to ``epoch``, and mark synced."""
+        """Atomically replace a voter's token log, re-stamp to ``epoch``, and mark synced.
+
+        Once a voter is already synced for ``epoch``, duplicate syncs whose
+        snapshot is a prefix of the current log return 200 idempotently without
+        rolling back post-sync commits; conflicting payloads return 409
+        ``already_synced``.
+        """
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
         owner_id = (
@@ -528,18 +534,42 @@ class JournalVoterServer:
             parsed.append((pos, tid, ttxt))
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch, owner_id FROM sessions WHERE session_id = ?",
+                "SELECT epoch, synced_epoch, owner_id FROM sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current, current_owner = row[0], row[1]
+            current, synced_epoch, current_owner = row[0], row[1], row[2]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
             if owner_id is not None and owner_id != current_owner:
                 raise _Reject(409, {"error": "owner_mismatch", "owner_id": current_owner})
+            if synced_epoch >= current:
+                stored = self._tokens(conn, session_id)
+                if len(stored) >= len(parsed) and all(
+                    stored[idx]["pos"] == pos
+                    and stored[idx]["token_id"] == tid
+                    and stored[idx]["token_text"] == ttxt
+                    and stored[idx]["epoch"] == current
+                    for idx, (pos, tid, ttxt) in enumerate(parsed)
+                ):
+                    return {
+                        "ok": True,
+                        "idempotent": True,
+                        "count": len(stored),
+                        "epoch": current,
+                        "synced_epoch": current,
+                    }
+                raise _Reject(
+                    409,
+                    {
+                        "error": "already_synced",
+                        "epoch": current,
+                        "synced_epoch": synced_epoch,
+                    },
+                )
             conn.execute("DELETE FROM tokens WHERE session_id = ?", (session_id,))
             if parsed:
                 conn.executemany(
