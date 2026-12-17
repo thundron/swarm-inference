@@ -185,21 +185,21 @@ class SwarmGateway:
         with self._rev_lock:
             if key == self._rev_key:
                 return
-            self._rev_key = key
             try:
                 with open(path, encoding="utf-8") as handle:
                     lines = handle.readlines()
             except OSError:
                 return
-        for line in lines:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                jti = json.loads(line)["jti"]
-                self.authority.revoke(jti)
-            except (ValueError, KeyError, TypeError):
-                continue
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    jti = json.loads(line)["jti"]
+                    self.authority.revoke(jti)
+                except (ValueError, KeyError, TypeError):
+                    continue
+            self._rev_key = key
 
     def _client_claims(self, req: Request, model: str | None) -> dict[str, Any]:
         """Verify a client token, optionally scoped to ``model``.
@@ -311,8 +311,6 @@ class SwarmGateway:
             token = self._next_token(sess, pos)
             if token is None:
                 return "no_eligible_worker"
-            if str(token["token_text"]).startswith(_TOOL_PREFIX):
-                self._tool(sess, pos)
             try:
                 self._journal.commit_token(
                     sess.session_id, sess.epoch, pos,
@@ -322,6 +320,8 @@ class SwarmGateway:
                 return "fenced"
             except QuorumUnavailableError:
                 return "quorum_unavailable"
+            if str(token["token_text"]).startswith(_TOOL_PREFIX):
+                self._tool(sess, pos)
             sess.last_pos = pos
             sess.generated_token_ids.append(int(token["token_id"]))
             self._last_pos[sess.session_id] = pos
@@ -348,7 +348,8 @@ class SwarmGateway:
     def _unregister(self, sess: _Live) -> None:
         """Remove a live session and release its slot lease."""
         with self._live_lock:
-            self._live.pop(sess.session_id, None)
+            if self._live.get(sess.session_id) is sess:
+                self._live.pop(sess.session_id, None)
         try:
             sess.lease.release(sess.lease_epoch)
         except ValueError:
@@ -464,7 +465,7 @@ class SwarmGateway:
         if not isinstance(model, str) or not model:
             raise ValueError("model must be a non-empty string")
         claims = self._client_claims(req, model)
-        del claims
+        client_sub = claims.get("sub") if isinstance(claims.get("sub"), str) else None
         prompt = body.get("prompt", "")
         if not isinstance(prompt, str):
             raise ValueError("prompt must be a string")
@@ -505,6 +506,8 @@ class SwarmGateway:
                 prompt=prompt,
                 max_tokens=max_tokens,
                 disconnect_policy=policy,
+                tool_at_pos=tool_at,
+                client_sub=client_sub,
             )
         except QuorumUnavailableError:
             raise _Refusal(503, {"error": "quorum_unavailable", "last_committed_pos": -1}) from None
@@ -525,6 +528,8 @@ class SwarmGateway:
         })
 
     def _resume(self, req: Request, resp: Responder, session_id: str) -> None:
+        # Authenticate client before touching voters (prevents 404/401 oracle and voter RPC DoS).
+        pre_claims = self._client_claims(req, None)
         body = self._body(req)
         last_acked = body.get("last_acked_pos", -1)
         if isinstance(last_acked, bool) or not isinstance(last_acked, int) or last_acked < -1:
@@ -539,6 +544,9 @@ class SwarmGateway:
         session = state["session"]
         model = session["model_id"]
         self._client_claims(req, model)
+        owner_sub = session.get("client_sub")
+        if owner_sub is not None and pre_claims.get("sub") != owner_sub:
+            raise _Refusal(403, {"error": "session_not_owned"})
         if session["status"] == "cancelled":
             raise _Refusal(409, {"error": "session_cancelled"})
         with self._live_lock:
@@ -546,7 +554,7 @@ class SwarmGateway:
                 raise _Refusal(409, {"error": "session_active"})
 
         try:
-            _, epoch, tokens, _certs = self._journal.acquire_or_fence(
+            fenced_session, epoch, tokens, _certs = self._journal.acquire_or_fence(
                 session_id, self.gateway_id
             )
         except QuorumUnavailableError:
@@ -554,6 +562,9 @@ class SwarmGateway:
                                  "last_committed_pos": self._last_pos.get(session_id)}) from None
         except StaleEpochError:
             raise _Refusal(409, {"error": "stale_epoch"}) from None
+
+        if fenced_session.get("status") == "cancelled":
+            raise _Refusal(409, {"error": "session_cancelled"})
 
         last_committed = len(tokens) - 1
         self._last_pos[session_id] = last_committed
@@ -566,10 +577,13 @@ class SwarmGateway:
         lease = SlotLease()
         lease_epoch = lease.reserve(ttl=3600.0)
         lease.claim(lease_epoch)
+        tool_at = fenced_session.get("tool_at_pos")
+        if tool_at is None:
+            tool_at = self._tool_pos_from(tokens)
         sess = _Live(
             session_id=session_id, model=model, prompt=session["prompt"],
             max_tokens=session["max_tokens"],
-            tool_at_pos=self._tool_pos_from(tokens),
+            tool_at_pos=tool_at,
             policy=session["disconnect_policy"], revision=revision, epoch=epoch,
             last_pos=last_committed, lease=lease, lease_epoch=lease_epoch,
             worker=worker,
@@ -596,6 +610,7 @@ class SwarmGateway:
         return None
 
     def _control(self, req: Request, resp: Responder, session_id: str) -> None:
+        pre_claims = self._client_claims(req, None)
         body = self._body(req)
         action = body.get("action")
         if action not in ("cancel", "pause"):
@@ -616,15 +631,24 @@ class SwarmGateway:
             raise _Refusal(404, {"error": "not_found"}) from None
         except QuorumUnavailableError:
             raise _Refusal(503, {"error": "quorum_unavailable"}) from None
-        self._client_claims(req, state["session"]["model_id"])
+        session = state["session"]
+        self._client_claims(req, session["model_id"])
+        owner_sub = session.get("client_sub")
+        if owner_sub is not None and pre_claims.get("sub") != owner_sub:
+            raise _Refusal(403, {"error": "session_not_owned"})
         status = "cancelled" if action == "cancel" else "paused"
+        # Fence the session to a new epoch before persisting status so a live
+        # owner on another gateway cannot keep committing or overwrite status.
         try:
-            self._journal.set_status(session_id, state["session"]["epoch"], status)
+            _fenced_sess, epoch, _toks, _certs = self._journal.acquire_or_fence(
+                session_id, self.gateway_id
+            )
+            self._journal.set_status(session_id, epoch, status)
         except StaleEpochError:
             raise _Refusal(409, {"error": "stale_epoch"}) from None
         except QuorumUnavailableError:
             raise _Refusal(503, {"error": "quorum_unavailable"}) from None
-        resp.send_json(200, {"ok": True, "action": action, "live": False})
+        resp.send_json(200, {"ok": True, "action": action, "live": False, "epoch": epoch})
 
     def _revoke(self, req: Request, resp: Responder) -> None:
         self._sync_revocations()

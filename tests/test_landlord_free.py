@@ -700,6 +700,161 @@ class LandlordFreeTests(unittest.TestCase):
         self.assertEqual(ep3, 3)
         self.assertEqual([t["token_text"] for t in toks3], ["a", "Y"])
 
+    def test_partial_create_bootstraps_third_voter_on_takeover(self) -> None:
+        """A voter that missed 2-of-3 create_session is bootstrapped on takeover, restoring f=1."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "partial-create-bootstrap"
+        self.cluster.kill_voter(0)
+        journal.create_session(
+            sid, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 2)
+
+        # V0 returns (initially 404); takeover bootstraps V0 and syncs all 3 voters.
+        self.cluster.restart_voter(0)
+        _, ep2, toks2, _ = journal.acquire_or_fence(sid, "g2")
+        self.assertEqual(ep2, 2)
+        self.assertEqual([t["token_text"] for t in toks2], ["a"])
+
+        # Now kill V1: {V0, V2} MUST still form a working quorum!
+        self.cluster.kill_voter(1)
+        self.assertEqual(journal.commit_token(sid, 2, 1, 11, "b"), 2)
+        _, ep3, toks3, _ = journal.acquire_or_fence(sid, "g3")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in toks3], ["a", "b"])
+
+    def test_cancelled_status_survives_lagging_voter_and_blocks_commit_and_resume(self) -> None:
+        """Versioned status survives lagging V0 and cannot be resurrected by resume."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=1, gateways=1)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "cancelled-status-survives"
+        journal.create_session(
+            sid, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+            client_sub="alice",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+
+        # V0 misses set_status("cancelled"); V1+V2 persist it with status_version=1.
+        self.cluster.kill_voter(0)
+        self.assertEqual(journal.set_status(sid, 1, "cancelled"), 2)
+
+        # V0 returns (still status='running', status_version=0) and V2 dies.
+        self.cluster.restart_voter(0)
+        self.cluster.kill_voter(2)
+        state = journal.get_session(sid)
+        self.assertEqual(state["session"]["status"], "cancelled")
+
+        # Takeover over {V0, V1} preserves 'cancelled' and syncs it onto V0.
+        sess2, ep2, _, _ = journal.acquire_or_fence(sid, "g2")
+        self.assertEqual(ep2, 2)
+        self.assertEqual(sess2["status"], "cancelled")
+        with self.assertRaises(StaleEpochError):
+            journal.commit_token(sid, 2, 1, 11, "b")
+
+        # Gateway /resume must reject the cancelled session with 409.
+        alice_tok = self.cluster.auth.issue_token(subject="alice", role=ROLE_CLIENT, allowed_models=[MODEL])
+        st, body = request_json(
+            self.cluster.gateway_eps["gateway1"], "POST", f"/v1/sessions/{sid}/resume",
+            {"last_acked_pos": -1}, token=alice_tok,
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(body.get("error"), "session_cancelled")
+
+    def test_truncate_removed_lower_entry_epoch_rejected_and_sync_requires_owner(self) -> None:
+        """Removed /sessions/truncate returns 404; forged lower entry_epoch and ownerless sync are rejected."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        sid = "hardened-voter-surface"
+        journal.create_session(
+            sid, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        _, ep2, _, _ = journal.acquire_or_fence(sid, "g2")
+        self.assertEqual(ep2, 2)
+
+        # /sessions/truncate must be gone (404).
+        st_tr, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/truncate",
+            {"session_id": sid, "epoch": 2, "keep_len": 0}, token=gw_token,
+        )
+        self.assertEqual(st_tr, 404)
+
+        # /sessions/commit with entry_epoch < epoch must fail with 400.
+        st_ce, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid, "epoch": 2, "entry_epoch": 1, "pos": 0, "token_id": 10, "token_text": "a"},
+            token=gw_token,
+        )
+        self.assertEqual(st_ce, 400)
+
+        # /sessions/sync without owner_id must fail with 400.
+        st_sy, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/sync",
+            {"session_id": sid, "epoch": 2, "tokens": []}, token=gw_token,
+        )
+        self.assertEqual(st_sy, 400)
+
+    def test_auth_before_session_lookup_client_isolation_and_early_failover_tool(self) -> None:
+        """Unauthenticated /resume gets 401 (no oracle), cross-client resume gets 403, and early failover keeps tool_at_pos."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=2, gateways=2)
+        cluster = self.cluster
+        alice_tok = cluster.auth.issue_token(subject="alice", role=ROLE_CLIENT, allowed_models=[MODEL])
+        bob_tok = cluster.auth.issue_token(subject="bob", role=ROLE_CLIENT, allowed_models=[MODEL])
+
+        # Unauthenticated resume on nonexistent session must return 401 (not 404).
+        st_noauth, _ = request_json(
+            cluster.gateway_eps["gateway1"], "POST", "/v1/sessions/does-not-exist/resume",
+            {"last_acked_pos": -1},
+        )
+        self.assertEqual(st_noauth, 401)
+
+        # Start session with tool_at_pos=12, fail over early at token 4 (< 12).
+        cursor = self.tmp / "early-tool-cursor.json"
+        c1 = InferenceClient(cluster.gateway_eps["gateway1"], token=alice_tok, cursor_store_path=cursor)
+        r1 = c1.start_session(
+            MODEL, PROMPT, max_tokens=16, disconnect_policy="pause",
+            tool_at_pos=12, stop_after_tokens=4,
+        )
+        self.assertEqual(len(r1.tokens), 4)
+
+        # Unauthenticated resume on EXISTING session also returns 401.
+        st_noauth2, _ = request_json(
+            cluster.gateway_eps["gateway1"], "POST", f"/v1/sessions/{r1.session_id}/resume",
+            {"last_acked_pos": -1},
+        )
+        self.assertEqual(st_noauth2, 401)
+
+        # Bob (different client subject, same model scope) gets 403 session_not_owned.
+        st_bob, bob_body = request_json(
+            cluster.gateway_eps["gateway2"], "POST", f"/v1/sessions/{r1.session_id}/resume",
+            {"last_acked_pos": -1}, token=bob_tok,
+        )
+        self.assertEqual(st_bob, 403)
+        self.assertEqual(bob_body.get("error"), "session_not_owned")
+
+        # Kill worker1, gateway1, voter0; Alice resumes on gateway2 and MUST execute tool at pos 12!
+        cluster.kill_worker("worker1")
+        cluster.kill_gateway("gateway1")
+        cluster.kill_voter(0)
+        c2 = InferenceClient(cluster.gateway_eps["gateway2"], token=alice_tok, cursor_store_path=cursor)
+        r2 = c2.resume_session(r1.session_id, endpoint=cluster.gateway_eps["gateway2"])
+        self.assertEqual(r2.reason, "completed")
+        self.assertEqual(r2.text(), _reference(max_tokens=16, tool_at=12))
+        sink = cluster.sink()
+        try:
+            self.assertEqual(sink.effect_count(r1.session_id), 1)
+        finally:
+            sink.close()
+
 
 if __name__ == "__main__":
     unittest.main()

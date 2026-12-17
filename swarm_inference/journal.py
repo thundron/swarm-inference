@@ -55,7 +55,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     epoch INTEGER NOT NULL,
     synced_epoch INTEGER NOT NULL DEFAULT 1,
     status TEXT NOT NULL,
+    status_version INTEGER NOT NULL DEFAULT 0,
     snapshot_meta_json TEXT NOT NULL,
+    tool_at_pos INTEGER,
+    client_sub TEXT,
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL
 );
@@ -89,7 +92,10 @@ _SESSION_COLUMNS = (
     "epoch",
     "synced_epoch",
     "status",
+    "status_version",
     "snapshot_meta_json",
+    "tool_at_pos",
+    "client_sub",
     "created_at",
     "updated_at",
 )
@@ -193,6 +199,15 @@ class JournalVoterServer:
             self._conn.execute(
                 "ALTER TABLE sessions ADD COLUMN synced_epoch INTEGER NOT NULL DEFAULT 1"
             )
+            self._conn.execute("UPDATE sessions SET synced_epoch = epoch")
+        if "status_version" not in cols:
+            self._conn.execute(
+                "ALTER TABLE sessions ADD COLUMN status_version INTEGER NOT NULL DEFAULT 0"
+            )
+        if "tool_at_pos" not in cols:
+            self._conn.execute("ALTER TABLE sessions ADD COLUMN tool_at_pos INTEGER")
+        if "client_sub" not in cols:
+            self._conn.execute("ALTER TABLE sessions ADD COLUMN client_sub TEXT")
         self._server = ThreadedEndpointServer(
             endpoint, self._route, request_timeout=request_timeout
         )
@@ -237,8 +252,6 @@ class JournalVoterServer:
                 payload = self._fence(body)
             elif req.method == "POST" and req.path == "/sessions/commit":
                 payload = self._commit(body)
-            elif req.method == "POST" and req.path == "/sessions/truncate":
-                payload = self._truncate(body)
             elif req.method == "POST" and req.path == "/sessions/sync":
                 payload = self._sync(body)
             elif req.method == "POST" and req.path == "/sessions/status":
@@ -327,6 +340,14 @@ class JournalVoterServer:
         policy = _text_field(body, "disconnect_policy")
         if policy not in DISCONNECT_POLICIES:
             raise ValueError("unknown disconnect_policy")
+        raw_tool_at = body.get("tool_at_pos")
+        tool_at_pos: int | None = None
+        if raw_tool_at is not None:
+            tool_at_pos = _int_field(body, "tool_at_pos", minimum=0)
+        raw_sub = body.get("client_sub")
+        client_sub: str | None = None
+        if raw_sub is not None:
+            client_sub = _text_field(body, "client_sub")
         wanted = {
             "owner_id": owner_id,
             "network_id": network_id,
@@ -335,6 +356,8 @@ class JournalVoterServer:
             "prompt": prompt,
             "max_tokens": max_tokens,
             "disconnect_policy": policy,
+            "tool_at_pos": tool_at_pos,
+            "client_sub": client_sub,
         }
         with self._tx() as conn:
             existing = self._session_dict(conn, session_id)
@@ -346,10 +369,10 @@ class JournalVoterServer:
             conn.execute(
                 "INSERT INTO sessions (session_id, network_id, model_id, revision, prompt, "
                 "max_tokens, disconnect_policy, owner_id, epoch, synced_epoch, status, "
-                "snapshot_meta_json, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'running', '{}', ?, ?)",
+                "status_version, snapshot_meta_json, tool_at_pos, client_sub, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'running', 0, '{}', ?, ?, ?, ?)",
                 (session_id, network_id, model_id, revision, prompt, max_tokens,
-                 policy, owner_id, now, now),
+                 policy, owner_id, tool_at_pos, client_sub, now, now),
             )
             session = self._session_dict(conn, session_id)
         return {"ok": True, "created": True, "session": session}
@@ -413,24 +436,21 @@ class JournalVoterServer:
     def _commit(self, body: dict[str, Any]) -> dict[str, Any]:
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
-        entry_epoch = (
-            _int_field(body, "entry_epoch", minimum=1)
-            if "entry_epoch" in body and body["entry_epoch"] is not None
-            else epoch
-        )
-        if entry_epoch > epoch:
-            raise ValueError("entry_epoch must be <= epoch")
+        if "entry_epoch" in body and body["entry_epoch"] is not None:
+            entry_epoch = _int_field(body, "entry_epoch", minimum=1)
+            if entry_epoch != epoch:
+                raise ValueError("entry_epoch must equal epoch")
         pos = _int_field(body, "pos")
         token_id = _int_field(body, "token_id")
         token_text = _text_field(body, "token_text", allow_empty=True)
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
+                "SELECT epoch, synced_epoch, status FROM sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current, synced_epoch = row[0], row[1]
+            current, synced_epoch, current_status = row[0], row[1], row[2]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
@@ -444,6 +464,8 @@ class JournalVoterServer:
                         "synced_epoch": synced_epoch,
                     },
                 )
+            if current_status == "cancelled":
+                raise _Reject(409, {"error": "session_cancelled", "current_epoch": current})
             existing = conn.execute(
                 "SELECT token_id, token_text FROM tokens WHERE session_id = ? AND pos = ?",
                 (session_id, pos),
@@ -461,48 +483,13 @@ class JournalVoterServer:
             conn.execute(
                 "INSERT INTO tokens (session_id, pos, token_id, token_text, epoch) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (session_id, pos, token_id, token_text, entry_epoch),
+                (session_id, pos, token_id, token_text, current),
             )
             conn.execute(
                 "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
                 (time.time(), session_id),
             )
         return {"ok": True, "pos": pos, "epoch": current, "duplicate": False}
-
-    def _truncate(self, body: dict[str, Any]) -> dict[str, Any]:
-        session_id = _text_field(body, "session_id")
-        epoch = _int_field(body, "epoch", minimum=1)
-        keep_len = _int_field(body, "keep_len", minimum=0)
-        with self._tx() as conn:
-            row = conn.execute(
-                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
-                (session_id,),
-            ).fetchone()
-            if row is None:
-                raise _Reject(404, {"error": "not_found"})
-            current, synced_epoch = row[0], row[1]
-            if epoch < current:
-                raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
-            if epoch > current:
-                raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
-            if synced_epoch != current:
-                raise _Reject(
-                    409,
-                    {
-                        "error": "unsynced_epoch",
-                        "current_epoch": current,
-                        "synced_epoch": synced_epoch,
-                    },
-                )
-            conn.execute(
-                "DELETE FROM tokens WHERE session_id = ? AND pos >= ?",
-                (session_id, keep_len),
-            )
-            conn.execute(
-                "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
-                (time.time(), session_id),
-            )
-        return {"ok": True, "keep_len": keep_len, "epoch": current}
 
     def _sync(self, body: dict[str, Any]) -> dict[str, Any]:
         """Atomically replace a voter's token log, re-stamp to ``epoch``, and mark synced.
@@ -514,11 +501,20 @@ class JournalVoterServer:
         """
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
-        owner_id = (
-            _text_field(body, "owner_id")
-            if "owner_id" in body and body["owner_id"] is not None
+        owner_id = _text_field(body, "owner_id")
+        sync_status = body.get("status")
+        if sync_status is not None:
+            sync_status = _text_field(body, "status")
+            if sync_status not in SESSION_STATUSES:
+                raise ValueError("unknown status")
+        sync_status_version = (
+            _int_field(body, "status_version", minimum=0)
+            if "status_version" in body and body["status_version"] is not None
             else None
         )
+        sync_snapshot_meta = body.get("snapshot_meta")
+        if sync_snapshot_meta is not None and not isinstance(sync_snapshot_meta, dict):
+            raise ValueError("snapshot_meta must be an object")
         raw_tokens = body.get("tokens")
         if not isinstance(raw_tokens, list):
             raise ValueError("tokens must be a list")
@@ -534,17 +530,18 @@ class JournalVoterServer:
             parsed.append((pos, tid, ttxt))
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch, synced_epoch, owner_id FROM sessions WHERE session_id = ?",
+                "SELECT epoch, synced_epoch, owner_id, status, status_version, snapshot_meta_json "
+                "FROM sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current, synced_epoch, current_owner = row[0], row[1], row[2]
+            current, synced_epoch, current_owner, cur_status, cur_ver, cur_meta_json = row
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
-            if owner_id is not None and owner_id != current_owner:
+            if owner_id != current_owner:
                 raise _Reject(409, {"error": "owner_mismatch", "owner_id": current_owner})
             if synced_epoch >= current:
                 stored = self._tokens(conn, session_id)
@@ -577,9 +574,22 @@ class JournalVoterServer:
                     "VALUES (?, ?, ?, ?, ?)",
                     [(session_id, pos, tid, ttxt, current) for pos, tid, ttxt in parsed],
                 )
+            new_status = cur_status
+            new_ver = cur_ver
+            new_meta_json = cur_meta_json
+            if sync_status is not None and (
+                sync_status_version is None or sync_status_version >= cur_ver
+            ):
+                if cur_status != "cancelled" or sync_status == "cancelled":
+                    new_status = sync_status
+                if sync_status_version is not None:
+                    new_ver = max(cur_ver, sync_status_version)
+                if sync_snapshot_meta is not None:
+                    new_meta_json = _canonical(sync_snapshot_meta)
             conn.execute(
-                "UPDATE sessions SET synced_epoch = ?, updated_at = ? WHERE session_id = ?",
-                (current, time.time(), session_id),
+                "UPDATE sessions SET synced_epoch = ?, status = ?, status_version = ?, "
+                "snapshot_meta_json = ?, updated_at = ? WHERE session_id = ?",
+                (current, new_status, new_ver, new_meta_json, time.time(), session_id),
             )
         return {"ok": True, "count": len(parsed), "epoch": current, "synced_epoch": current}
 
@@ -594,12 +604,12 @@ class JournalVoterServer:
             raise ValueError("snapshot_meta must be an object")
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
+                "SELECT epoch, synced_epoch, status, status_version FROM sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current, synced_epoch = row[0], row[1]
+            current, synced_epoch, cur_status, cur_ver = row
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
@@ -613,16 +623,20 @@ class JournalVoterServer:
                         "synced_epoch": synced_epoch,
                     },
                 )
+            if cur_status == "cancelled" and status != "cancelled":
+                raise _Reject(409, {"error": "session_cancelled", "current_epoch": current})
+            next_ver = cur_ver + 1
             if snapshot_meta is None:
                 conn.execute(
-                    "UPDATE sessions SET status = ?, updated_at = ? WHERE session_id = ?",
-                    (status, time.time(), session_id),
+                    "UPDATE sessions SET status = ?, status_version = ?, updated_at = ? "
+                    "WHERE session_id = ?",
+                    (status, next_ver, time.time(), session_id),
                 )
             else:
                 conn.execute(
-                    "UPDATE sessions SET status = ?, snapshot_meta_json = ?, updated_at = ? "
-                    "WHERE session_id = ?",
-                    (status, _canonical(snapshot_meta), time.time(), session_id),
+                    "UPDATE sessions SET status = ?, status_version = ?, snapshot_meta_json = ?, "
+                    "updated_at = ? WHERE session_id = ?",
+                    (status, next_ver, _canonical(snapshot_meta), time.time(), session_id),
                 )
             session = self._session_dict(conn, session_id)
         return {"ok": True, "epoch": current, "session": session}
@@ -662,7 +676,8 @@ def _verified_longest(
         for index, tok in enumerate(toks):
             if tok["pos"] != index:
                 raise JournalCorruptError("voter token sequence is not contiguous")
-            if not isinstance(tok.get("epoch"), int) or tok["epoch"] < 1:
+            ep = tok.get("epoch")
+            if isinstance(ep, bool) or not isinstance(ep, int) or ep < 1:
                 raise JournalCorruptError("voter token entry missing valid epoch")
     best = max(lists, key=_log_rank)
     for other in lists:
@@ -729,6 +744,8 @@ class ReplicatedEpochJournal:
         prompt: str,
         max_tokens: int,
         disconnect_policy: str,
+        tool_at_pos: int | None = None,
+        client_sub: str | None = None,
     ) -> dict[str, Any]:
         """Create the session on every voter. Requires a quorum of acceptances.
 
@@ -736,7 +753,7 @@ class ReplicatedEpochJournal:
             JournalConflictError: If a quorum holds a conflicting definition.
             QuorumUnavailableError: If fewer than a quorum accepted.
         """
-        body = {
+        body: dict[str, Any] = {
             "session_id": session_id,
             "owner_id": owner_id,
             "network_id": network_id,
@@ -746,6 +763,10 @@ class ReplicatedEpochJournal:
             "max_tokens": max_tokens,
             "disconnect_policy": disconnect_policy,
         }
+        if tool_at_pos is not None:
+            body["tool_at_pos"] = tool_at_pos
+        if client_sub is not None:
+            body["client_sub"] = client_sub
         ok = 0
         conflicts = 0
         session: dict[str, Any] | None = None
@@ -789,6 +810,9 @@ class ReplicatedEpochJournal:
             "token_text": token_text,
         }
         ok = 0
+        stale_seen = False
+        stale_epoch_hint: int | None = None
+        cancelled_seen = False
         for ep in self.endpoints:
             result = self._call(ep, "POST", "/sessions/commit", body)
             if result is None:
@@ -799,141 +823,206 @@ class ReplicatedEpochJournal:
             elif status == 409 and payload.get("error") == "stale_epoch":
                 voter_epoch = payload.get("current_epoch")
                 if voter_epoch is None or voter_epoch > epoch:
-                    raise StaleEpochError(
-                        f"epoch {epoch} is stale for session {session_id}",
-                        current_epoch=voter_epoch,
-                    )
-        if ok < self.quorum:
-            raise QuorumUnavailableError(
-                f"commit pos {pos} acknowledged by {ok} of {len(self.endpoints)} voters"
+                    stale_seen = True
+                    if voter_epoch is not None:
+                        stale_epoch_hint = max(stale_epoch_hint or 0, int(voter_epoch))
+            elif status == 409 and payload.get("error") == "session_cancelled":
+                cancelled_seen = True
+        if ok >= self.quorum:
+            return ok
+        if stale_seen:
+            raise StaleEpochError(
+                f"epoch {epoch} is stale for session {session_id}",
+                current_epoch=stale_epoch_hint,
             )
-        return ok
+        if cancelled_seen:
+            raise StaleEpochError(
+                f"session {session_id} is cancelled",
+                current_epoch=epoch,
+            )
+        raise QuorumUnavailableError(
+            f"commit pos {pos} acknowledged by {ok} of {len(self.endpoints)} voters"
+        )
 
-    def _read_states(self, session_id: str) -> dict[str, dict[str, Any]]:
-        """Return voter payloads for voters holding the session."""
+    def _read_states(
+        self, session_id: str
+    ) -> tuple[dict[str, dict[str, Any]], list[str]]:
+        """Return ``(states, missing_404_eps)`` from responding voters."""
         states: dict[str, dict[str, Any]] = {}
+        missing: list[str] = []
         responded = 0
         for ep in self.endpoints:
             result = self._call(ep, "GET", f"/sessions/{session_id}")
             if result is None:
                 continue
-            responded += 1
             status, payload = result
             if status == 200:
+                responded += 1
                 states[ep] = payload
+            elif status == 404:
+                responded += 1
+                missing.append(ep)
         if responded < self.quorum:
             raise QuorumUnavailableError(
                 f"only {responded} of {len(self.endpoints)} voters reachable"
             )
-        return states
+        return states, missing
+
+    @staticmethod
+    def _session_rank(sess: dict[str, Any], epoch_override: int | None = None) -> tuple[int, int, int]:
+        """Monotonic rank for session status metadata: (cancelled, status_version, epoch)."""
+        is_cancelled = 1 if sess.get("status") == "cancelled" else 0
+        ver = int(sess.get("status_version", 0))
+        ep = int(epoch_override if epoch_override is not None else sess.get("epoch", 0))
+        return (is_cancelled, ver, ep)
 
     def acquire_or_fence(
         self, session_id: str, new_owner_id: str
     ) -> tuple[dict[str, Any], int, list[dict[str, Any]], list[dict[str, Any]]]:
         """Take ownership of a session by fencing a quorum to ``max_epoch + 1``.
 
-        Returns:
-            ``(session_state, next_epoch, committed_tokens, closure_certs)``
-            where ``committed_tokens`` is the reconciled, contiguous sequence.
-
-        Raises:
-            SessionNotFoundError: If no voter holds the session.
-            StaleEpochError: If a concurrent owner fenced a higher epoch first.
-            QuorumUnavailableError: If a quorum cannot be reached or fenced.
-            JournalCorruptError: If voters disagree on committed tokens.
+        Bootstraps voters that missed initial creation (404), retries on
+        same-epoch fence contention, reconciles both token log and versioned
+        session status, and atomically syncs/re-stamps a quorum before returning.
         """
-        states = self._read_states(session_id)
+        states, missing = self._read_states(session_id)
         if not states:
             raise SessionNotFoundError(f"session {session_id} unknown to quorum")
         # Fail fast on genuine same-epoch corruption before bumping voter epochs.
         _verified_longest(p["tokens"] for p in states.values())
-        max_epoch = max(p["session"]["epoch"] for p in states.values())
-        next_epoch = max_epoch + 1
 
-        fenced: dict[str, dict[str, Any]] = {}
-        stale_seen = False
-        stale_epoch_hint: int | None = None
-        for ep in self.endpoints:
-            result = self._call(
-                ep,
-                "POST",
-                "/sessions/fence",
-                {
-                    "session_id": session_id,
-                    "new_owner_id": new_owner_id,
-                    "proposed_epoch": next_epoch,
-                },
+        # Bootstrap any reachable voter that missed initial 2-of-3 create_session
+        # so the quorum regains full f=1 fault tolerance on this takeover.
+        if missing:
+            sample = max(
+                (p["session"] for p in states.values()),
+                key=lambda s: self._session_rank(s),
             )
-            if result is None:
-                continue
-            status, payload = result
-            if status == 200:
-                fenced[ep] = payload
-            elif status == 409 and payload.get("error") == "stale_epoch":
-                stale_seen = True
-                stale_epoch_hint = payload.get("current_epoch")
-        if len(fenced) < self.quorum:
-            if stale_seen:
-                raise StaleEpochError(
-                    "a concurrent owner fenced this session first",
-                    current_epoch=stale_epoch_hint,
-                )
-            raise QuorumUnavailableError(
-                f"fence accepted by {len(fenced)} of {len(self.endpoints)} voters"
-            )
-
-        committed = _verified_longest(
-            p["committed_tokens"] for p in fenced.values()
-        )
-        best_ep = max(
-            fenced, key=lambda ep: _log_rank(fenced[ep]["committed_tokens"])
-        )
-        session_state = dict(fenced[best_ep]["session"])
-
-        # Paxos/VR re-proposal: atomically sync and re-stamp every adopted entry
-        # to next_epoch across a quorum before exposing the log (prevents Raft
-        # Figure 8 replacement of adopted entries by a later epoch).
-        sync_tokens = [
-            {
-                "pos": tok["pos"],
-                "token_id": tok["token_id"],
-                "token_text": tok["token_text"],
+            create_body: dict[str, Any] = {
+                "session_id": session_id,
+                "owner_id": sample["owner_id"],
+                "network_id": sample["network_id"],
+                "model_id": sample["model_id"],
+                "revision": sample["revision"],
+                "prompt": sample["prompt"],
+                "max_tokens": sample["max_tokens"],
+                "disconnect_policy": sample["disconnect_policy"],
             }
-            for tok in committed
-        ]
-        synced = 0
-        for ep in fenced:
-            res = self._call(
-                ep,
-                "POST",
-                "/sessions/sync",
-                {
-                    "session_id": session_id,
-                    "epoch": next_epoch,
-                    "owner_id": new_owner_id,
-                    "tokens": sync_tokens,
-                },
-            )
-            if res is None:
+            if sample.get("tool_at_pos") is not None:
+                create_body["tool_at_pos"] = sample["tool_at_pos"]
+            if sample.get("client_sub") is not None:
+                create_body["client_sub"] = sample["client_sub"]
+            for ep in missing:
+                self._call(ep, "POST", "/sessions/create", create_body)
+
+        next_epoch = max(p["session"]["epoch"] for p in states.values()) + 1
+        max_attempts = 5
+        last_stale_hint: int | None = None
+
+        for _attempt in range(max_attempts):
+            fenced: dict[str, dict[str, Any]] = {}
+            highest_stale: int | None = None
+            for ep in self.endpoints:
+                result = self._call(
+                    ep,
+                    "POST",
+                    "/sessions/fence",
+                    {
+                        "session_id": session_id,
+                        "new_owner_id": new_owner_id,
+                        "proposed_epoch": next_epoch,
+                    },
+                )
+                if result is None:
+                    continue
+                status, payload = result
+                if status == 200:
+                    fenced[ep] = payload
+                elif status == 409 and payload.get("error") == "stale_epoch":
+                    hint = payload.get("current_epoch")
+                    if hint is not None:
+                        highest_stale = max(highest_stale or 0, int(hint))
+                    else:
+                        highest_stale = max(highest_stale or 0, next_epoch)
+
+            if len(fenced) < self.quorum:
+                if highest_stale is not None:
+                    last_stale_hint = highest_stale
+                    next_epoch = max(next_epoch + 1, highest_stale + 1)
+                    continue
+                raise QuorumUnavailableError(
+                    f"fence accepted by {len(fenced)} of {len(self.endpoints)} voters"
+                )
+            if highest_stale is not None and highest_stale > next_epoch:
+                last_stale_hint = highest_stale
+                next_epoch = highest_stale + 1
                 continue
-            st, pl = res
-            if st == 200:
-                synced += 1
-            elif st == 409 and pl.get("error") == "stale_epoch":
-                voter_epoch = pl.get("current_epoch")
-                if voter_epoch is None or voter_epoch > next_epoch:
-                    raise StaleEpochError(
-                        f"epoch {next_epoch} was fenced during sync",
-                        current_epoch=voter_epoch,
-                    )
-        if synced < self.quorum:
+
+            committed = _verified_longest(
+                p["committed_tokens"] for p in fenced.values()
+            )
+            best_status_payload = max(
+                fenced.values(),
+                key=lambda p: self._session_rank(p["session"], p.get("previous_epoch")),
+            )
+            session_state = dict(best_status_payload["session"])
+            session_state["epoch"] = next_epoch
+            session_state["synced_epoch"] = next_epoch
+            session_state["owner_id"] = new_owner_id
+
+            # Paxos/VR re-proposal: atomically sync and re-stamp every adopted entry
+            # and reconciled session status to next_epoch across a quorum before
+            # exposing the log (prevents Raft Figure 8 replacement and status reversion).
+            sync_tokens = [
+                {
+                    "pos": tok["pos"],
+                    "token_id": tok["token_id"],
+                    "token_text": tok["token_text"],
+                }
+                for tok in committed
+            ]
+            synced = 0
+            sync_stale: int | None = None
+            for ep in fenced:
+                res = self._call(
+                    ep,
+                    "POST",
+                    "/sessions/sync",
+                    {
+                        "session_id": session_id,
+                        "epoch": next_epoch,
+                        "owner_id": new_owner_id,
+                        "tokens": sync_tokens,
+                        "status": session_state["status"],
+                        "status_version": session_state.get("status_version", 0),
+                        "snapshot_meta": session_state.get("snapshot_meta", {}),
+                    },
+                )
+                if res is None:
+                    continue
+                st, pl = res
+                if st == 200:
+                    synced += 1
+                elif st == 409 and pl.get("error") == "stale_epoch":
+                    voter_epoch = pl.get("current_epoch")
+                    if voter_epoch is None or voter_epoch > next_epoch:
+                        sync_stale = max(sync_stale or 0, int(voter_epoch or next_epoch))
+            if synced >= self.quorum:
+                restamped = [{**tok, "epoch": next_epoch} for tok in committed]
+                certs = [payload["closure_cert"] for payload in fenced.values()]
+                return session_state, next_epoch, restamped, certs
+            if sync_stale is not None:
+                last_stale_hint = sync_stale
+                next_epoch = max(next_epoch + 1, sync_stale + 1)
+                continue
             raise QuorumUnavailableError(
                 f"sync accepted by {synced} of {len(self.endpoints)} voters"
             )
 
-        restamped = [{**tok, "epoch": next_epoch} for tok in committed]
-        certs = [payload["closure_cert"] for payload in fenced.values()]
-        return session_state, next_epoch, restamped, certs
+        raise StaleEpochError(
+            "a concurrent owner fenced this session first",
+            current_epoch=last_stale_hint,
+        )
 
     def set_status(
         self,
@@ -945,7 +1034,7 @@ class ReplicatedEpochJournal:
         """Set the session status on all voters. Returns the acknowledgement count.
 
         Raises:
-            StaleEpochError: If any voter reports a newer epoch.
+            StaleEpochError: If fewer than a quorum acknowledged and a voter reports a newer epoch.
             QuorumUnavailableError: If fewer than a quorum acknowledged.
         """
         body: dict[str, Any] = {
@@ -956,6 +1045,8 @@ class ReplicatedEpochJournal:
         if snapshot_meta is not None:
             body["snapshot_meta"] = snapshot_meta
         ok = 0
+        stale_seen = False
+        stale_epoch_hint: int | None = None
         for ep in self.endpoints:
             result = self._call(ep, "POST", "/sessions/status", body)
             if result is None:
@@ -966,18 +1057,22 @@ class ReplicatedEpochJournal:
             elif code == 409 and payload.get("error") == "stale_epoch":
                 voter_epoch = payload.get("current_epoch")
                 if voter_epoch is None or voter_epoch > epoch:
-                    raise StaleEpochError(
-                        f"epoch {epoch} is stale for session {session_id}",
-                        current_epoch=voter_epoch,
-                    )
-        if ok < self.quorum:
-            raise QuorumUnavailableError(
-                f"status acknowledged by {ok} of {len(self.endpoints)} voters"
+                    stale_seen = True
+                    if voter_epoch is not None:
+                        stale_epoch_hint = max(stale_epoch_hint or 0, int(voter_epoch))
+        if ok >= self.quorum:
+            return ok
+        if stale_seen:
+            raise StaleEpochError(
+                f"epoch {epoch} is stale for session {session_id}",
+                current_epoch=stale_epoch_hint,
             )
-        return ok
+        raise QuorumUnavailableError(
+            f"status acknowledged by {ok} of {len(self.endpoints)} voters"
+        )
 
     def get_session(self, session_id: str) -> dict[str, Any]:
-        """Return the highest-epoch reconciled state from a quorum.
+        """Return the highest-rank reconciled state from a quorum.
 
         Returns:
             ``{"session", "tokens", "closures", "last_committed_pos"}``.
@@ -987,10 +1082,10 @@ class ReplicatedEpochJournal:
             QuorumUnavailableError: If fewer than a quorum responded.
             JournalCorruptError: If voters disagree on committed tokens.
         """
-        states = self._read_states(session_id)
+        states, _missing = self._read_states(session_id)
         if not states:
             raise SessionNotFoundError(f"session {session_id} unknown to quorum")
-        best = max(states.values(), key=lambda p: p["session"]["epoch"])
+        best = max(states.values(), key=lambda p: self._session_rank(p["session"]))
         tokens = _verified_longest(p["tokens"] for p in states.values())
         closures: dict[int, dict[str, Any]] = {}
         for payload in states.values():

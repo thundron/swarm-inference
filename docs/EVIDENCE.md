@@ -195,7 +195,7 @@ and **12** were wasted. Misses and evictions rose compared with no prefetch
 
 ### 2.7 Memory pressure
 
-`pressure.json`, three repetitions. Gap after the pressure signal (seconds):
+`pressure.json`, three repetitions. Worst recovery gap (seconds, `gap` field; `after_signal` is `0.38 / 0.11 / 0.90 s`):
 always-release 0.55, never-release 0.43, drop-on-pressure 1.22. Neighbour gap:
 0.20, 0.07, 0.77. Dropping state under pressure stalls neighbours. Releasing
 always is not better than never in this trace.
@@ -307,15 +307,15 @@ Identical `Gemma 2 9B Q4_K_M` GGUF on both machines (verified matching SHA-256 `
 | Live `SIGKILL` failover (all 7 Mac procs at tok 12/48 -> Colab CUDA) | `1,274.0 ms` 1st tok | `958.6 ms` 1st tok | `epoch 2`, `48/48` contiguous, `0` replaced, `0` dup, `12/12` prefix exact |
 
 - **Cross-architecture determinism:** Greedy (`T=0`) Metal vs. CUDA matched `24/24` on two of three short prompts (diverging at pos `17` on the third) and diverged at **position `18` of `128`** on the 241-token prompt under **both** Low Power and High Power Mac profiles (deterministic backend floating-point divergence, not thermal jitter). After live failover at token 12, epoch-2 CUDA preserved all 12 epoch-1 Metal tokens unchanged and matched the CUDA reference identically from pos 18 onward.
-- **Real `llama-server` KV slot snapshot (369 context tokens):** `2,045,280,072 B` (`2.05 GB`) vs. `512 B` committed output token log (`~3.99M×`); accepted on Metal runtime pin and rejected on Colab CUDA pin (`revision mismatch`).
+- **Real `llama-server` KV slot snapshot (369 active tokens in a pre-allocated `ctx=2048` buffer):** `2,045,280,072 B` (`2.05 GB`) vs. `512 B` committed output token log (`1.48 KB` with prompt IDs); excluded from Paper 1's per-session KV ratios because `llama-server` dumps the full pre-allocated context buffer regardless of active length. Accepted on Metal runtime pin and rejected on Colab CUDA pin (`revision mismatch`).
 
 ### 4.2 Three-continent placement matrix (8 physical hosts: Mac EU + 6 GCP VMs in Frankfurt, South Carolina, Tokyo + Colab T4)
 
 241-token prompt, High Power Mac M4 Max Metal + Colab Tesla T4 CUDA + 2 VMs each in `europe-west3-a` (Frankfurt), `us-east1-b` (South Carolina), and `asia-northeast1-a` (Tokyo):
 
 - **Quorum reach on High Power Metal:** `15.95 tok/s` (same-host) → `3.57 tok/s` (EU Frankfurt DHT) → `2.48 tok/s` (EU1 cloud gateway) → `1.13 tok/s` (US South Carolina DHT) → `0.64 tok/s` (3-continent `[EU1, US1, Asia1]` DHT) → `0.47 tok/s` (Asia Tokyo DHT).
-- **Live 3-continent `SIGKILL` failover:** Killing all Mac processes at token 12/48 under `[EU1, US1, Asia1]` and resuming on South Carolina GW + Colab T4 CUDA fenced epoch `1 -> 2` across three continents and completed `48/48` contiguous tokens (`12` epoch-1 Metal + `36` epoch-2 CUDA, `0` replaced, `0` duplicates, `12/12` prefix match).
-- **Transport-pooling discovery (negative result):** Unpooled one-shot HTTP/1.1 voter dials over public HyperDHT behind GCP NAT cost `314–360 ms` intra-zone in US and Asia, holding even same-region US/Asia gateways to `1.09–1.10 tok/s`. Keeping the EU client on a single persistent HyperDHT NDJSON stream while moving each regional gateway's same-region voters onto internal VPC TCP jumped throughput **25–31×** (`33.11 tok/s` EU, `34.27 tok/s` US, `27.79 tok/s` Asia), whereas leaving the US gateway's provider call unpooled over DHT stayed at `1.76 tok/s`.
+- **Live 3-continent `SIGKILL` failover:** Killing all Mac processes at token 12/48 under `[EU1, US1, Asia1]` and resuming on South Carolina GW + Colab T4 CUDA fenced epoch `1 -> 2` across three continents (`6.92 s` to first resumed token under unpooled DHT dials) and completed `48/48` contiguous tokens (`12` epoch-1 Metal + `36` epoch-2 CUDA, `0` replaced, `0` duplicates, `12/12` prefix match).
+- **Transport-pooling discovery (negative result):** Unpooled one-shot HTTP/1.1 voter dials over public HyperDHT behind GCP NAT cost `314–360 ms` intra-zone in US and Asia, holding even same-region US/Asia gateways to `1.09–1.10 tok/s`. Keeping the EU client on a single persistent HyperDHT NDJSON stream while moving Asia's voters on the zero-compute deterministic provider onto same-region VPC TCP raised throughput **25×** (`1.10 -> 27.79 tok/s`), while EU and US VPC controls reached `33.11` and `34.27 tok/s` (the US unpooled `1.09 tok/s` row ran the real Colab T4 model; pooled HyperDHT voter streams were not measured). Leaving the US gateway's Colab provider call unpooled over DHT stayed at `1.76 tok/s`.
 
 ---
 

@@ -191,6 +191,8 @@ class BatchCommitment:
         version, k, count, start_pos, rev_tag = _HEADER.unpack_from(raw, 0)
         if version != COMMITMENT_VERSION:
             raise ValueError(f"unsupported commitment version {version}")
+        if k < 1 or count < 1:
+            raise ValueError("commitment k and count must be >= 1")
         record = k + _TOP1.size
         expected = _HEADER.size + count * record + _TRAILER.size
         if len(raw) != expected:
@@ -505,6 +507,8 @@ def verify_fraud_proof(
     reference_topk_steps: list[list[tuple[int, float]]],
     *,
     auditor_key: bytes | None = None,
+    model_id: str | None = None,
+    revision: str | None = None,
     abs_tol: float = 0.05,
     min_index_overlap: float = 0.75,
 ) -> bool:
@@ -525,6 +529,8 @@ def verify_fraud_proof(
     result = verify_batch(
         commitment,
         reference_topk_steps,
+        model_id=model_id,
+        revision=revision,
         abs_tol=abs_tol,
         min_index_overlap=min_index_overlap,
     )

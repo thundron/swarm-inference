@@ -171,7 +171,9 @@ class IncentiveLedger:
         account = self._account(provider_id)
         if token_count < 0:
             raise ValueError("token_count must be non-negative")
-        key = (session_id, int(epoch), closure_cert)
+        if not closure_cert:
+            raise ValueError("closure_cert must be non-empty")
+        key = (session_id, int(epoch))
         if key in self._credited or account.jailed:
             return 0.0
         self._credited.add(key)
@@ -243,7 +245,7 @@ class IncentiveLedger:
         account.stake -= slashed
         account.slashed_total += slashed
 
-        bounty = slashed * self.challenger_share
+        bounty = slashed * self.challenger_share if challenger_id is not None else 0.0
         if challenger_id is not None:
             self.challenger_rewards[challenger_id] = (
                 self.challenger_rewards.get(challenger_id, 0.0) + bounty

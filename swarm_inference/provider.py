@@ -319,7 +319,7 @@ class ProviderNode:
                         self._prompt_token_cache[cache_key] = base_ids
                 extra = [
                     tid for tid in (generated_token_ids or [])
-                    if isinstance(tid, int) and not isinstance(tid, bool) and tid >= 0 and tid != 0xFFFF_FFFF
+                    if isinstance(tid, int) and not isinstance(tid, bool) and tid >= 0 and tid != TOOL_TOKEN_ID
                 ]
                 prefix_ids = base_ids + extra
             return self.engine.step(

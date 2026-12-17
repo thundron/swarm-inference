@@ -353,6 +353,10 @@ class _Handler(BaseHTTPRequestHandler):
     server_version = "swarm-inference/0.1"
     timeout = 5.0
 
+    def setup(self) -> None:
+        self.timeout = float(getattr(self.server, "request_timeout", self.timeout))
+        super().setup()
+
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         """Suppress default stderr access logging."""
 
@@ -449,7 +453,6 @@ class _TLSServer(_TCPServer):
             request.do_handshake()
         except (ssl.SSLError, OSError, ValueError):
             return
-        _Handler.timeout = self.request_timeout
         super().finish_request(request, client_address)
 
 
@@ -460,7 +463,7 @@ class _UnixServer(socketserver.ThreadingUnixStreamServer):
     def get_request(self) -> tuple[socket.socket, Any]:
         """Accept a connection and give it a short timeout."""
         conn, _ = super().get_request()
-        conn.settimeout(_Handler.timeout)
+        conn.settimeout(float(getattr(self, "request_timeout", _Handler.timeout)))
         return conn, ("local", 0)
 
 
@@ -489,7 +492,7 @@ class ThreadedEndpointServer:
         ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         scheme, target, port = parse_endpoint(endpoint)
-        _Handler.timeout = float(request_timeout)
+        req_timeout = float(request_timeout)
         self._scheme = scheme
         self._uds_path: str | None = None
         self._thread: threading.Thread | None = None
@@ -499,21 +502,25 @@ class ThreadedEndpointServer:
                 raise ValueError("https endpoint requires ssl_context")
             tls_server = _TLSServer((target, port), _Handler)
             tls_server.ssl_context = ssl_context
-            tls_server.request_timeout = float(request_timeout)
+            tls_server.request_timeout = req_timeout
             self._server: socketserver.BaseServer = tls_server
             host, bound_port = self._server.server_address[:2]
             self._endpoint = f"https://{host}:{bound_port}"
         elif ssl_context is not None:
             raise ValueError("ssl_context requires an https:// endpoint")
         elif scheme == "http":
-            self._server = _TCPServer((target, port), _Handler)
+            tcp_server = _TCPServer((target, port), _Handler)
+            tcp_server.request_timeout = req_timeout  # type: ignore[attr-defined]
+            self._server = tcp_server
             host, bound_port = self._server.server_address[:2]
             self._endpoint = f"http://{host}:{bound_port}"
         else:
             if os.path.exists(target):
                 os.unlink(target)
             self._uds_path = target
-            self._server = _UnixServer(target, _Handler)
+            uds_server = _UnixServer(target, _Handler)
+            uds_server.request_timeout = req_timeout  # type: ignore[attr-defined]
+            self._server = uds_server
             os.chmod(target, 0o600)
             self._endpoint = f"unix://{target}"
         self._server.route = route  # type: ignore[attr-defined]

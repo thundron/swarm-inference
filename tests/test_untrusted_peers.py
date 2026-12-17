@@ -271,8 +271,12 @@ class IncentiveLedgerTests(unittest.TestCase):
         replay = ledger.credit_committed_tokens(
             "p", session_id="s", epoch=1, token_count=100, closure_cert="cert-a"
         )
+        diff_voter_cert = ledger.credit_committed_tokens(
+            "p", session_id="s", epoch=1, token_count=100, closure_cert="cert-b"
+        )
         self.assertGreater(first, 0)
         self.assertEqual(replay, 0.0)
+        self.assertEqual(diff_voter_cert, 0.0)
         self.assertAlmostEqual(ledger.accounts["p"].earned_decode, first)
 
     def test_standby_bounty_only_when_qualified(self) -> None:
