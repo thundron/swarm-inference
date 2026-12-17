@@ -436,6 +436,96 @@ class LandlordFreeTests(unittest.TestCase):
             self.assertEqual(st, 200)
             self.assertEqual(snap["session"]["epoch"], 1)
 
+    def test_raft_figure_8_adopted_entry_cannot_be_overwritten(self) -> None:
+        """Re-stamping adopted entries to next_epoch prevents Raft Figure 8 loss."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        # Case 1 (non-empty prefix [a]): g2 re-stamping [a] to epoch 2 already
+        # supersedes g1's unacked epoch-1 X, so g3 and g4 agree on ["a"].
+        sid = "raft-fig8-nonempty"
+        journal.create_session(
+            sid, "gw1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid, 1, 0, 10, "a"), 3)
+        st, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid, "epoch": 1, "pos": 1, "token_id": 88, "token_text": "X"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+
+        self.cluster.kill_voter(0)
+        _, ep2, toks2, _ = journal.acquire_or_fence(sid, "gw2")
+        self.assertEqual(ep2, 2)
+        self.assertEqual([t["token_text"] for t in toks2], ["a"])
+        st, _ = request_json(
+            self.cluster.voter_eps[1], "POST", "/sessions/commit",
+            {"session_id": sid, "epoch": 2, "pos": 1, "token_id": 89, "token_text": "Y"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+
+        self.cluster.restart_voter(0)
+        self.cluster.kill_voter(1)
+        _, ep3, toks3, _ = journal.acquire_or_fence(sid, "gw3")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in toks3], ["a"])
+
+        self.cluster.restart_voter(1)
+        self.cluster.kill_voter(0)
+        _, ep4, toks4, _ = journal.acquire_or_fence(sid, "gw4")
+        self.assertEqual(ep4, 4)
+        self.assertEqual([t["token_text"] for t in toks4], ["a"])
+
+        # Case 2 (empty-prefix adoption, exact Raft Figure 8): g3 genuinely adopts
+        # unacked epoch-1 "X" from V0 onto {V0, V2} and re-stamps BOTH to epoch 3,
+        # so g4 fencing {V1, V2} MUST preserve "X" and truncate V1's epoch-2 "Y".
+        self.cluster.restart_voter(0)
+        sid2 = "raft-fig8-adopt"
+        journal.create_session(
+            sid2, "gw1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        # Step 1: g1 writes pos 0 = "X" to V0 only (unacked).
+        st, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid2, "epoch": 1, "pos": 0, "token_id": 88, "token_text": "X"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+        # Step 2: g2 fences {V1, V2} -> epoch 2 (empty log), writes pos 0 = "Y" to V1 only.
+        self.cluster.kill_voter(0)
+        _, ep2b, toks2b, _ = journal.acquire_or_fence(sid2, "gw2")
+        self.assertEqual(ep2b, 2)
+        self.assertEqual(toks2b, [])
+        st, _ = request_json(
+            self.cluster.voter_eps[1], "POST", "/sessions/commit",
+            {"session_id": sid2, "epoch": 2, "pos": 0, "token_id": 89, "token_text": "Y"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+        # Step 3: g3 fences {V0, V2} -> epoch 3; adopts ["X"] and re-stamps V0+V2 to epoch 3.
+        self.cluster.restart_voter(0)
+        self.cluster.kill_voter(1)
+        _, ep3b, toks3b, _ = journal.acquire_or_fence(sid2, "gw3")
+        self.assertEqual(ep3b, 3)
+        self.assertEqual([t["token_text"] for t in toks3b], ["X"])
+        self.assertEqual([t["epoch"] for t in toks3b], [3])
+        # Step 4: g4 fences {V1, V2} -> epoch 4; V2 rank (3,1) > V1 rank (2,1) -> keeps ["X"]!
+        self.cluster.restart_voter(1)
+        self.cluster.kill_voter(0)
+        _, ep4b, toks4b, _ = journal.acquire_or_fence(sid2, "gw4")
+        self.assertEqual(ep4b, 4)
+        self.assertEqual([t["token_text"] for t in toks4b], ["X"])
+        self.assertEqual([t["epoch"] for t in toks4b], [4])
+        st, v1_snap = request_json(self.cluster.voter_eps[1], "GET", f"/sessions/{sid2}", token=gw_token)
+        self.assertEqual(st, 200)
+        self.assertEqual([t["token_text"] for t in v1_snap["tokens"]], ["X"])
+        self.assertEqual([t["epoch"] for t in v1_snap["tokens"]], [4])
+
 
 if __name__ == "__main__":
     unittest.main()

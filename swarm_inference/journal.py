@@ -228,6 +228,8 @@ class JournalVoterServer:
                 payload = self._commit(body)
             elif req.method == "POST" and req.path == "/sessions/truncate":
                 payload = self._truncate(body)
+            elif req.method == "POST" and req.path == "/sessions/sync":
+                payload = self._sync(body)
             elif req.method == "POST" and req.path == "/sessions/status":
                 payload = self._status(body)
             elif req.method == "GET" and req.path.startswith("/sessions/"):
@@ -470,6 +472,47 @@ class JournalVoterServer:
             )
         return {"ok": True, "keep_len": keep_len, "epoch": current}
 
+    def _sync(self, body: dict[str, Any]) -> dict[str, Any]:
+        """Atomically replace a voter's token log and re-stamp entries to ``epoch``."""
+        session_id = _text_field(body, "session_id")
+        epoch = _int_field(body, "epoch", minimum=1)
+        raw_tokens = body.get("tokens")
+        if not isinstance(raw_tokens, list):
+            raise ValueError("tokens must be a list")
+        parsed: list[tuple[int, int, str]] = []
+        for idx, item in enumerate(raw_tokens):
+            if not isinstance(item, dict):
+                raise ValueError("each token must be an object")
+            pos = _int_field(item, "pos", minimum=0)
+            if pos != idx:
+                raise ValueError("sync tokens must be contiguous from pos 0")
+            tid = _int_field(item, "token_id")
+            ttxt = _text_field(item, "token_text", allow_empty=True)
+            parsed.append((pos, tid, ttxt))
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise _Reject(404, {"error": "not_found"})
+            current = row[0]
+            if epoch < current:
+                raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
+            if epoch > current:
+                raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            conn.execute("DELETE FROM tokens WHERE session_id = ?", (session_id,))
+            if parsed:
+                conn.executemany(
+                    "INSERT INTO tokens (session_id, pos, token_id, token_text, epoch) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    [(session_id, pos, tid, ttxt, current) for pos, tid, ttxt in parsed],
+                )
+            conn.execute(
+                "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
+                (time.time(), session_id),
+            )
+        return {"ok": True, "count": len(parsed), "epoch": current}
+
     def _status(self, body: dict[str, Any]) -> dict[str, Any]:
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
@@ -521,18 +564,6 @@ class JournalVoterServer:
 def _log_rank(toks: list[dict[str, Any]]) -> tuple[int, int]:
     """Raft-style up-to-date rank: (last_entry_epoch, length)."""
     return (int(toks[-1]["epoch"]), len(toks)) if toks else (0, 0)
-
-
-def _matching_prefix_len(
-    have: list[dict[str, Any]], target: list[dict[str, Any]]
-) -> int:
-    """Return the longest matching prefix length between ``have`` and ``target``."""
-    n = min(len(have), len(target))
-    for index in range(n):
-        a, b = have[index], target[index]
-        if (a["token_id"], a["token_text"]) != (b["token_id"], b["token_text"]):
-            return index
-    return n
 
 
 def _verified_longest(
@@ -779,37 +810,49 @@ class ReplicatedEpochJournal:
         )
         session_state = dict(fenced[best_ep]["session"])
 
-        for ep, payload in fenced.items():
-            have_toks = payload["committed_tokens"]
-            match_len = _matching_prefix_len(have_toks, committed)
-            if len(have_toks) > match_len:
-                self._call(
-                    ep,
-                    "POST",
-                    "/sessions/truncate",
-                    {
-                        "session_id": session_id,
-                        "epoch": next_epoch,
-                        "keep_len": match_len,
-                    },
-                )
-            for tok in committed[match_len:]:
-                self._call(
-                    ep,
-                    "POST",
-                    "/sessions/commit",
-                    {
-                        "session_id": session_id,
-                        "epoch": next_epoch,
-                        "entry_epoch": tok["epoch"],
-                        "pos": tok["pos"],
-                        "token_id": tok["token_id"],
-                        "token_text": tok["token_text"],
-                    },
-                )
+        # Paxos/VR re-proposal: atomically sync and re-stamp every adopted entry
+        # to next_epoch across a quorum before exposing the log (prevents Raft
+        # Figure 8 replacement of adopted entries by a later epoch).
+        sync_tokens = [
+            {
+                "pos": tok["pos"],
+                "token_id": tok["token_id"],
+                "token_text": tok["token_text"],
+            }
+            for tok in committed
+        ]
+        synced = 0
+        for ep in fenced:
+            res = self._call(
+                ep,
+                "POST",
+                "/sessions/sync",
+                {
+                    "session_id": session_id,
+                    "epoch": next_epoch,
+                    "tokens": sync_tokens,
+                },
+            )
+            if res is None:
+                continue
+            st, pl = res
+            if st == 200:
+                synced += 1
+            elif st == 409 and pl.get("error") == "stale_epoch":
+                voter_epoch = pl.get("current_epoch")
+                if voter_epoch is None or voter_epoch > next_epoch:
+                    raise StaleEpochError(
+                        f"epoch {next_epoch} was fenced during sync",
+                        current_epoch=voter_epoch,
+                    )
+        if synced < self.quorum:
+            raise QuorumUnavailableError(
+                f"sync accepted by {synced} of {len(self.endpoints)} voters"
+            )
 
+        restamped = [{**tok, "epoch": next_epoch} for tok in committed]
         certs = [payload["closure_cert"] for payload in fenced.values()]
-        return session_state, next_epoch, committed, certs
+        return session_state, next_epoch, restamped, certs
 
     def set_status(
         self,
