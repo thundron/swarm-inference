@@ -70,7 +70,7 @@ Worst inter-token gap per policy in the long-context scenario:
 
 | Policy | Worst gap (ms) | Switched | Freeze (ms) |
 | --- | --- | --- | --- |
-| stay (no move) | 207 | no | — |
+| stay (no move) | 207 | no | - |
 | force (immediate handoff) | **39** | yes | 35 |
 | abort (cut-over aborted) | 225 | aborted | 19 |
 | adapt (threshold policy) | 1,027 | yes | **1,024** |
@@ -213,7 +213,7 @@ external effects through the idempotent sink.
 ### 2.9 Snapshot envelope negatives
 
 `snapshot-negative.json`: six corrupted or mismatched caches (epoch, revision,
-runtime, layout, input-token digest, state digest) — **6 of 6 rejected**.
+runtime, layout, input-token digest, state digest): **6 of 6 rejected**.
 This is an integrity and compatibility check, not authentication of the author.
 
 ### 2.10 Cold artifacts and first token
@@ -225,8 +225,8 @@ This is an integrity and compatibility check, not authentication of the author.
 | cold, two seeders | 7.4 | fetched 1.21 MB |
 | one seed lost mid-transfer | 11.5 | range supplied by the surviving seed |
 | disk-warm | 2.2 | no fetch |
-| no seed | — | first token withheld; decision in 0.5 ms |
-| rare stage evicted | — | first token withheld |
+| no seed | - | first token withheld; decision in 0.5 ms |
+| rare stage evicted | - | first token withheld |
 
 These are tiny loopback artifacts. They are not estimates for multi-GiB downloads,
 and they do not authenticate the publisher.
@@ -333,7 +333,7 @@ Identical `Gemma 2 9B Q4_K_M` GGUF on both machines (verified matching SHA-256 `
 From the repository root, the verified numbers in this document come from:
 
 ```sh
-python3 -m unittest discover -s tests -v   # 275 offline (+1 opt-in live GGUF) stdlib + multi-process tests
+python3 -m unittest discover -s tests -v   # 285 offline (+1 opt-in live GGUF) stdlib + multi-process tests
 python3 scripts/run_acceptance.py          # 26-check live multi-process acceptance suite
 python3 -m lab.summarize                   # verified emulated and native tables and checks
 ```
