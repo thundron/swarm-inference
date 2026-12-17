@@ -526,6 +526,125 @@ class LandlordFreeTests(unittest.TestCase):
         self.assertEqual([t["token_text"] for t in v1_snap["tokens"]], ["X"])
         self.assertEqual([t["epoch"] for t in v1_snap["tokens"]], [4])
 
+    def test_bug_d_unsynced_voter_cannot_append_and_overwrite_acked_entry(self) -> None:
+        """Unsynced voters (from a losing fence race or lost sync) must reject commits."""
+        self.cluster = Cluster(self.tmp, voters=3, providers=0, gateways=0)
+        gw_token = self.cluster.auth.issue_token(subject="gw", role=ROLE_GATEWAY)
+        journal = ReplicatedEpochJournal(self.cluster.voter_eps, token=gw_token)
+
+        # Variant D1: same-epoch fence race (no message loss).
+        sid1 = "bug-d1-fence-race"
+        journal.create_session(
+            sid1, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid1, 1, 0, 10, "a"), 3)
+        # g1 writes unacked X to V0 only.
+        st, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid1, "epoch": 1, "pos": 1, "token_id": 88, "token_text": "X"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+
+        # Concurrent epoch-2 race: both g1_loser and g2 read max_epoch=1 and propose epoch=2.
+        # g1_loser's fence lands on V0 only (V0 -> epoch 2, synced_epoch stays 1).
+        st, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/fence",
+            {"session_id": sid1, "new_owner_id": "g1_loser", "proposed_epoch": 2},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+        # g2 wins the quorum fence on {V1, V2} at epoch 2 and syncs {V1, V2} to ["a"].
+        for ep in self.cluster.voter_eps[1:]:
+            st, _ = request_json(
+                ep, "POST", "/sessions/fence",
+                {"session_id": sid1, "new_owner_id": "g2", "proposed_epoch": 2},
+                token=gw_token,
+            )
+            self.assertEqual(st, 200)
+            st, _ = request_json(
+                ep, "POST", "/sessions/sync",
+                {
+                    "session_id": sid1, "epoch": 2, "owner_id": "g2",
+                    "tokens": [{"pos": 0, "token_id": 10, "token_text": "a"}],
+                },
+                token=gw_token,
+            )
+            self.assertEqual(st, 200)
+        # Even an out-of-band sync from g2 to V0 must be rejected with owner_mismatch.
+        st, mis = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/sync",
+            {
+                "session_id": sid1, "epoch": 2, "owner_id": "g2",
+                "tokens": [{"pos": 0, "token_id": 10, "token_text": "a"}],
+            },
+            token=gw_token,
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(mis.get("error"), "owner_mismatch")
+
+        # g2 commits Y (pos 1) and Z (pos 2): V1+V2 ack, V0 refuses BOTH with 409 unsynced_epoch.
+        self.assertEqual(journal.commit_token(sid1, 2, 1, 11, "Y"), 2)
+        self.assertEqual(journal.commit_token(sid1, 2, 2, 12, "Z"), 2)
+        st, v0_snap = request_json(self.cluster.voter_eps[0], "GET", f"/sessions/{sid1}", token=gw_token)
+        self.assertEqual(st, 200)
+        self.assertEqual([t["token_text"] for t in v0_snap["tokens"]], ["a", "X"])
+        self.assertEqual(v0_snap["session"]["synced_epoch"], 1)
+
+        # Next takeover touching all 3 voters MUST preserve acknowledged Y: ["a", "Y", "Z"].
+        _, ep3, toks3, _ = journal.acquire_or_fence(sid1, "g3")
+        self.assertEqual(ep3, 3)
+        self.assertEqual([t["token_text"] for t in toks3], ["a", "Y", "Z"])
+
+        # Variant D2: lost /sessions/sync to V0 after V0 was fenced by g2.
+        sid2 = "bug-d2-lost-sync"
+        journal.create_session(
+            sid2, "g1", network_id=self.cluster.network, model_id=MODEL,
+            revision=REVISION, prompt=PROMPT, max_tokens=8, disconnect_policy="continue",
+        )
+        self.assertEqual(journal.commit_token(sid2, 1, 0, 10, "a"), 3)
+        st, _ = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid2, "epoch": 1, "pos": 1, "token_id": 88, "token_text": "X"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 200)
+
+        # g2 fences all 3 voters to epoch 2, but /sessions/sync only reaches V1 and V2 (dropped to V0).
+        for ep in self.cluster.voter_eps:
+            st, _ = request_json(
+                ep, "POST", "/sessions/fence",
+                {"session_id": sid2, "new_owner_id": "g2", "proposed_epoch": 2},
+                token=gw_token,
+            )
+            self.assertEqual(st, 200)
+        for ep in self.cluster.voter_eps[1:]:
+            st, _ = request_json(
+                ep, "POST", "/sessions/sync",
+                {
+                    "session_id": sid2, "epoch": 2, "owner_id": "g2",
+                    "tokens": [{"pos": 0, "token_id": 10, "token_text": "a"}],
+                },
+                token=gw_token,
+            )
+            self.assertEqual(st, 200)
+
+        # g2 commits Y (pos 1) and Z (pos 2); unsynced V0 must reject Z, never forming [a, X, Z].
+        self.assertEqual(journal.commit_token(sid2, 2, 1, 11, "Y"), 2)
+        self.assertEqual(journal.commit_token(sid2, 2, 2, 12, "Z"), 2)
+        st, v0_res = request_json(
+            self.cluster.voter_eps[0], "POST", "/sessions/commit",
+            {"session_id": sid2, "epoch": 2, "pos": 2, "token_id": 12, "token_text": "Z"},
+            token=gw_token,
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(v0_res.get("error"), "unsynced_epoch")
+
+        _, ep3b, toks3b, _ = journal.acquire_or_fence(sid2, "g3")
+        self.assertEqual(ep3b, 3)
+        self.assertEqual([t["token_text"] for t in toks3b], ["a", "Y", "Z"])
+
 
 if __name__ == "__main__":
     unittest.main()

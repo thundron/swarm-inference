@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     disconnect_policy TEXT NOT NULL,
     owner_id TEXT NOT NULL,
     epoch INTEGER NOT NULL,
+    synced_epoch INTEGER NOT NULL DEFAULT 1,
     status TEXT NOT NULL,
     snapshot_meta_json TEXT NOT NULL,
     created_at REAL NOT NULL,
@@ -86,6 +87,7 @@ _SESSION_COLUMNS = (
     "disconnect_policy",
     "owner_id",
     "epoch",
+    "synced_epoch",
     "status",
     "snapshot_meta_json",
     "created_at",
@@ -181,7 +183,16 @@ class JournalVoterServer:
             str(db_path), timeout=5.0, isolation_level=None, check_same_thread=False
         )
         self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA synchronous=FULL")
         self._conn.executescript(_SCHEMA)
+        cols = {
+            row[1]
+            for row in self._conn.execute("PRAGMA table_info(sessions)").fetchall()
+        }
+        if "synced_epoch" not in cols:
+            self._conn.execute(
+                "ALTER TABLE sessions ADD COLUMN synced_epoch INTEGER NOT NULL DEFAULT 1"
+            )
         self._server = ThreadedEndpointServer(
             endpoint, self._route, request_timeout=request_timeout
         )
@@ -334,8 +345,9 @@ class JournalVoterServer:
             now = time.time()
             conn.execute(
                 "INSERT INTO sessions (session_id, network_id, model_id, revision, prompt, "
-                "max_tokens, disconnect_policy, owner_id, epoch, status, snapshot_meta_json, "
-                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'running', '{}', ?, ?)",
+                "max_tokens, disconnect_policy, owner_id, epoch, synced_epoch, status, "
+                "snapshot_meta_json, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'running', '{}', ?, ?)",
                 (session_id, network_id, model_id, revision, prompt, max_tokens,
                  policy, owner_id, now, now),
             )
@@ -413,15 +425,25 @@ class JournalVoterServer:
         token_text = _text_field(body, "token_text", allow_empty=True)
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
+                (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current = row[0]
+            current, synced_epoch = row[0], row[1]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            if synced_epoch != current:
+                raise _Reject(
+                    409,
+                    {
+                        "error": "unsynced_epoch",
+                        "current_epoch": current,
+                        "synced_epoch": synced_epoch,
+                    },
+                )
             existing = conn.execute(
                 "SELECT token_id, token_text FROM tokens WHERE session_id = ? AND pos = ?",
                 (session_id, pos),
@@ -453,15 +475,25 @@ class JournalVoterServer:
         keep_len = _int_field(body, "keep_len", minimum=0)
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
+                (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current = row[0]
+            current, synced_epoch = row[0], row[1]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            if synced_epoch != current:
+                raise _Reject(
+                    409,
+                    {
+                        "error": "unsynced_epoch",
+                        "current_epoch": current,
+                        "synced_epoch": synced_epoch,
+                    },
+                )
             conn.execute(
                 "DELETE FROM tokens WHERE session_id = ? AND pos >= ?",
                 (session_id, keep_len),
@@ -473,9 +505,14 @@ class JournalVoterServer:
         return {"ok": True, "keep_len": keep_len, "epoch": current}
 
     def _sync(self, body: dict[str, Any]) -> dict[str, Any]:
-        """Atomically replace a voter's token log and re-stamp entries to ``epoch``."""
+        """Atomically replace a voter's token log, re-stamp to ``epoch``, and mark synced."""
         session_id = _text_field(body, "session_id")
         epoch = _int_field(body, "epoch", minimum=1)
+        owner_id = (
+            _text_field(body, "owner_id")
+            if "owner_id" in body and body["owner_id"] is not None
+            else None
+        )
         raw_tokens = body.get("tokens")
         if not isinstance(raw_tokens, list):
             raise ValueError("tokens must be a list")
@@ -491,15 +528,18 @@ class JournalVoterServer:
             parsed.append((pos, tid, ttxt))
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+                "SELECT epoch, owner_id FROM sessions WHERE session_id = ?",
+                (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current = row[0]
+            current, current_owner = row[0], row[1]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            if owner_id is not None and owner_id != current_owner:
+                raise _Reject(409, {"error": "owner_mismatch", "owner_id": current_owner})
             conn.execute("DELETE FROM tokens WHERE session_id = ?", (session_id,))
             if parsed:
                 conn.executemany(
@@ -508,10 +548,10 @@ class JournalVoterServer:
                     [(session_id, pos, tid, ttxt, current) for pos, tid, ttxt in parsed],
                 )
             conn.execute(
-                "UPDATE sessions SET updated_at = ? WHERE session_id = ?",
-                (time.time(), session_id),
+                "UPDATE sessions SET synced_epoch = ?, updated_at = ? WHERE session_id = ?",
+                (current, time.time(), session_id),
             )
-        return {"ok": True, "count": len(parsed), "epoch": current}
+        return {"ok": True, "count": len(parsed), "epoch": current, "synced_epoch": current}
 
     def _status(self, body: dict[str, Any]) -> dict[str, Any]:
         session_id = _text_field(body, "session_id")
@@ -524,15 +564,25 @@ class JournalVoterServer:
             raise ValueError("snapshot_meta must be an object")
         with self._tx() as conn:
             row = conn.execute(
-                "SELECT epoch FROM sessions WHERE session_id = ?", (session_id,)
+                "SELECT epoch, synced_epoch FROM sessions WHERE session_id = ?",
+                (session_id,),
             ).fetchone()
             if row is None:
                 raise _Reject(404, {"error": "not_found"})
-            current = row[0]
+            current, synced_epoch = row[0], row[1]
             if epoch < current:
                 raise _Reject(409, {"error": "stale_epoch", "current_epoch": current})
             if epoch > current:
                 raise _Reject(409, {"error": "lagging_epoch", "current_epoch": current})
+            if synced_epoch != current:
+                raise _Reject(
+                    409,
+                    {
+                        "error": "unsynced_epoch",
+                        "current_epoch": current,
+                        "synced_epoch": synced_epoch,
+                    },
+                )
             if snapshot_meta is None:
                 conn.execute(
                     "UPDATE sessions SET status = ?, updated_at = ? WHERE session_id = ?",
@@ -830,6 +880,7 @@ class ReplicatedEpochJournal:
                 {
                     "session_id": session_id,
                     "epoch": next_epoch,
+                    "owner_id": new_owner_id,
                     "tokens": sync_tokens,
                 },
             )
